@@ -5,12 +5,18 @@ import { ordersPage, checkout } from "./orders/orders.js";
 import { homePage } from "./index.js";
 import { setTestBuyer } from "./dev.js";
 import { requireLogin, requireRole } from "../middleware/auth.js";
+import { loginValidation, registrationValidation } from "../middleware/validation/forms.js";
+import { showLoginForm, processLogin } from "./forms/login.js";
 import {
     createVendorListing,
     updateVendorFulfillment,
     updateVendorInventory,
     vendorDashboard
 } from "./vendor/vendor.js";
+import {
+    showRegistrationForm,
+    processRegistration
+} from "./forms/registration.js";
 
 const router = Router();
 
@@ -38,6 +44,8 @@ router.post("/cart", addToCart);
 router.get("/orders", requireLogin, ordersPage);
 router.post("/orders", requireLogin, checkout);
 router.get("/dev/login", setTestBuyer);
+
+// vendor routes
 router.get(
     "/vendor/dashboard",
     requireLogin,
@@ -62,5 +70,17 @@ router.post(
     requireRole("vendor"),
     updateVendorFulfillment
 );
+
+// registration routes
+router.get("/register", showRegistrationForm);
+router.post(
+    "/register", 
+    registrationValidation, 
+    processRegistration
+);
+
+//login routes
+router.get('/login', showLoginForm);
+router.post('/login', loginValidation, processLogin);
 
 export default router;

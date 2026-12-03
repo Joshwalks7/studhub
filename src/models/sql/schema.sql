@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS roles (
 
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash TEXT,
     role_id BIGINT REFERENCES roles(id),
@@ -21,6 +22,29 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Add the registration name to an existing users table.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_name = 'users'
+            AND column_name = 'name'
+    ) THEN
+        ALTER TABLE users
+        ADD COLUMN name VARCHAR(100);
+    END IF;
+END $$;
+
+-- Give existing users a temporary name derived from their email before
+-- enforcing the required field for all future users.
+UPDATE users
+SET name = COALESCE(NULLIF(split_part(email, '@', 1), ''), 'User ' || id::TEXT)
+WHERE name IS NULL;
+
+ALTER TABLE users
+ALTER COLUMN name SET NOT NULL;
 
 -- Add role_id to an existing users table created before RBAC was introduced.
 DO $$
