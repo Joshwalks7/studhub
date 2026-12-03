@@ -1,0 +1,141 @@
+import db from "../db.js";
+
+const getVendorDashboard = async (sellerId) => {
+    const [ordersResult, listingsResult, incomeResult] = await Promise.all([
+        db.query(
+            `
+            SELECT
+                oi.id AS order_item_id,
+                oi.order_id,
+                oi.listing_id,
+                oi.quantity,
+                oi.unit_price,
+                oi.item_total,
+                oi.fulfillment_status,
+                o.status AS order_status,
+                o.created_at AS order_created_at,
+                l.listing_name,
+                l.image_url
+            FROM order_items AS oi
+            JOIN orders AS o
+                ON o.id = oi.order_id
+            JOIN listings AS l
+                ON l.id = oi.listing_id
+            WHERE oi.seller_id = $1
+            ORDER BY o.created_at DESC, oi.id
+            `,
+            [sellerId]
+        ),
+        db.query(
+            `
+            SELECT
+                id,
+                listing_name,
+                price,
+                quantity_available,
+                status,
+                image_url,
+                created_at,
+                updated_at
+            FROM listings
+            WHERE seller_id = $1
+            ORDER BY created_at DESC
+            `,
+            [sellerId]
+        ),
+        db.query(
+            `
+            SELECT COALESCE(SUM(oi.item_total), 0) AS gross_income
+            FROM order_items AS oi
+            JOIN orders AS o
+                ON o.id = oi.order_id
+            WHERE oi.seller_id = $1
+                AND o.status <> 'cancelled'
+            `,
+            [sellerId]
+        )
+    ]);
+
+    return {
+        orders: ordersResult.rows,
+        listings: listingsResult.rows,
+        grossIncome: Number(incomeResult.rows[0].gross_income)
+    };
+};
+
+const createListing = async (sellerId, listing) => {
+    const result = await db.query(
+        `
+        INSERT INTO listings
+            (
+                seller_id,
+                listing_name,
+                description,
+                price,
+                condition,
+                completion_percent,
+                quantity_available,
+                image_url
+            )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING *
+        `,
+        [
+            sellerId,
+            listing.listingName,
+            listing.description,
+            listing.price,
+            listing.condition,
+            listing.completionPercent,
+            listing.quantityAvailable,
+            listing.imageUrl
+        ]
+    );
+
+    return result.rows[0];
+};
+
+const updateListingInventory = async (sellerId, listingId, quantityAvailable) => {
+    const result = await db.query(
+        `
+        UPDATE listings
+        SET
+            quantity_available = $1,
+            status = CASE
+                WHEN $1 = 0 THEN 'sold'
+                ELSE 'available'
+            END,
+            updated_at = NOW()
+        WHERE id = $2
+            AND seller_id = $3
+        RETURNING *
+        `,
+        [quantityAvailable, listingId, sellerId]
+    );
+
+    return result.rows[0] || null;
+};
+
+const updateFulfillmentStatus = async (sellerId, orderItemId, fulfillmentStatus) => {
+    const result = await db.query(
+        `
+        UPDATE order_items
+        SET
+            fulfillment_status = $1,
+            updated_at = NOW()
+        WHERE id = $2
+            AND seller_id = $3
+        RETURNING *
+        `,
+        [fulfillmentStatus, orderItemId, sellerId]
+    );
+
+    return result.rows[0] || null;
+};
+
+export {
+    getVendorDashboard,
+    createListing,
+    updateListingInventory,
+    updateFulfillmentStatus
+};

@@ -3,16 +3,83 @@
 -- connect-pg-simple creates and manages the session table separately.
 -- This schema covers permanent marketplace data.
 
+CREATE TABLE IF NOT EXISTS roles (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL UNIQUE,
+    role_description TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash TEXT,
+    role_id BIGINT REFERENCES roles(id),
     is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     seller_status VARCHAR(20) NOT NULL DEFAULT 'not_applied'
         CHECK (seller_status IN ('not_applied', 'pending', 'approved', 'rejected')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Add role_id to an existing users table created before RBAC was introduced.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_name = 'users'
+            AND column_name = 'role_id'
+    ) THEN
+        ALTER TABLE users
+        ADD COLUMN role_id BIGINT REFERENCES roles(id);
+    END IF;
+END $$;
+
+INSERT INTO roles (role_name, role_description)
+VALUES
+    ('standard', 'Standard buyer with access to marketplace purchasing'),
+    ('vendor', 'Approved seller who can manage listings and fulfill orders'),
+    ('admin', 'Administrator who can manage users, content, and marketplace operations')
+ON CONFLICT (role_name) DO NOTHING;
+
+-- Migrate existing users to the normalized role system.
+-- Admin takes precedence if an account happens to satisfy more than one condition.
+UPDATE users
+SET role_id = (
+    SELECT id
+    FROM roles
+    WHERE role_name = CASE
+        WHEN users.is_admin = TRUE THEN 'admin'
+        WHEN users.seller_status = 'approved' THEN 'vendor'
+        ELSE 'standard'
+    END
+)
+WHERE role_id IS NULL;
+
+-- Make standard the default role for future registrations.
+DO $$
+DECLARE
+    standard_role_id BIGINT;
+BEGIN
+    SELECT id
+    INTO standard_role_id
+    FROM roles
+    WHERE role_name = 'standard';
+
+    IF standard_role_id IS NOT NULL THEN
+        EXECUTE format(
+            'ALTER TABLE users ALTER COLUMN role_id SET DEFAULT %s',
+            standard_role_id
+        );
+    END IF;
+END $$;
+
+ALTER TABLE users
+ALTER COLUMN role_id SET NOT NULL;
+
+CREATE INDEX IF NOT EXISTS users_role_id_idx
+    ON users (role_id);
 
 CREATE TABLE IF NOT EXISTS listings (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
