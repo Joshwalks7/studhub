@@ -32,6 +32,14 @@ router.use("/cart", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/cart.css">');
     next();
 })
+router.use("/register", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/form.css">');
+    next();
+})
+router.use("/login", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/form.css">');
+    next();
+})
 
 router.get("/", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/home.css">');

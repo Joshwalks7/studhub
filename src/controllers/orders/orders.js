@@ -3,7 +3,7 @@ import { createOrder, getOrdersByBuyerId } from "../../models/orders/orders.js";
 
 const ordersPage = async (req, res, next) => {
     try {
-        const orders = await getOrdersByBuyerId(req.session.userId);
+        const orders = await getOrdersByBuyerId(req.user.id);
 
         return res.render("orders", {
             title: "Orders",
@@ -16,9 +16,6 @@ const ordersPage = async (req, res, next) => {
 
 const checkout = async (req, res, next) => {
     try {
-        if (!req.session.userId) {
-            return res.status(401).send("You must be signed in to checkout");
-        }
 
         const validatedCart = await validateCart(req.session.cart);
 
@@ -26,7 +23,7 @@ const checkout = async (req, res, next) => {
             return res.status(400).send(`Unable to checkout: ${validatedCart.reason}`);
         }
 
-        await createOrder(req.session.userId, validatedCart.items);
+        await createOrder(req.user.id, validatedCart.items);
 
         req.session.cart = [];
 

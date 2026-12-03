@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 import routes from "./src/controllers/routes.js";
 import { testConnection } from "./src/models/db.js";
 import { setupDatabase } from "./src/models/setup.js";
-import assets from "./src/middleware/global.js";
+import assets, { addLocalVariables } from "./src/middleware/global.js";
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { startSessionCleanup } from './src/utils/session-cleanup.js';
@@ -51,6 +51,7 @@ app.use(express.json());
 
 // route configuration
 app.use(assets);
+app.use(addLocalVariables);
 app.use("/", routes);
 const startServer = async () => {
     try {

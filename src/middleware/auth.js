@@ -1,42 +1,9 @@
-import db from "../models/db.js";
-
-const requireLogin = async (req, res, next) => {
-    try {
-        if (!req.session?.userId) {
-            return res.redirect("/login");
-        }
-
-        const result = await db.query(
-            `
-            SELECT
-                u.id,
-                u.email,
-                r.role_name
-            FROM users AS u
-            JOIN roles AS r
-                ON r.id = u.role_id
-            WHERE u.id = $1
-            `,
-            [req.session.userId]
-        );
-
-        const user = result.rows[0];
-
-        if (!user) {
-            req.session.destroy(() => {
-                res.redirect("/login");
-            });
-            return;
-        }
-
-        req.user = user;
-        res.locals.isLoggedIn = true;
-        res.locals.currentUser = user;
-
-        return next();
-    } catch (error) {
-        return next(error);
+const requireLogin = (req, res, next) => {
+    if (!req.user) {
+        return res.redirect("/login");
     }
+
+    return next();
 };
 
 const requireRole = (roleName) => {
