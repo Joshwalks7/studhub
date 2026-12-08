@@ -56,9 +56,27 @@ const getVendorDashboard = async (sellerId) => {
         )
     ]);
 
+    const activeOrders = ordersResult.rows.filter((order) => (
+        order.order_status !== "cancelled" &&
+        !["delivered", "cancelled"].includes(order.fulfillment_status)
+    ));
+
+    const activeOrderIds = new Set(
+        activeOrders.map((order) => order.order_id)
+    );
+
+    const activeListings = listingsResult.rows.filter((listing) => (
+        listing.status === "available" &&
+        Number(listing.quantity_available) > 0
+    ));
+
     return {
         orders: ordersResult.rows,
         listings: listingsResult.rows,
+        activeOrders,
+        activeListings,
+        activeOrderCount: activeOrderIds.size,
+        activeListingCount: activeListings.length,
         grossIncome: Number(incomeResult.rows[0].gross_income)
     };
 };

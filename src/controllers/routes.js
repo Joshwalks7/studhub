@@ -17,7 +17,7 @@ import {
     showRegistrationForm,
     processRegistration
 } from "./forms/registration.js";
-import { standardDashboard } from "./standUser/standUser.js";
+import { standardDashboard, processSellerApplication } from "./standUser/standUser.js";
 
 const router = Router();
 
@@ -28,19 +28,23 @@ router.use('/products', (req, res, next) => {
 router.use('/orders', (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/orders.css">');
     next();
-})
+});
 router.use("/cart", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/cart.css">');
     next();
-})
+});
 router.use("/register", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/form.css">');
     next();
-})
+});
 router.use("/login", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/form.css">');
     next();
-})
+});
+router.use("/dashboard", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/dashboard.css">');
+    next();
+});
 
 router.get("/", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/home.css">');
@@ -95,5 +99,6 @@ router.post('/login', loginValidation, processLogin);
 router.get('/logout', processLogout);
 
 router.get('/dashboard', requireLogin, standardDashboard);
+router.post('/dashboard', requireLogin, processSellerApplication)
 
 export default router;

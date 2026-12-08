@@ -69,4 +69,58 @@ const getStandardDashboard = async (userId) => {
     };
 };
 
-export { getStandardDashboard };
+const createSellerApplication = async (userId, description) => {
+    const cleanDescription = description?.trim();
+
+    if (!cleanDescription) {
+        throw new Error("Seller application description is required");
+    }
+
+    const client = await db.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        const userResult = await client.query(
+            `
+            UPDATE users
+            SET
+                seller_status = 'pending',
+                updated_at = NOW()
+            WHERE id = $1
+                AND seller_status IN ('not_applied', 'rejected')
+            RETURNING id
+            `,
+            [userId]
+        );
+
+        if (userResult.rowCount === 0) {
+            await client.query("ROLLBACK");
+            return null;
+        }
+
+        const applicationResult = await client.query(
+            `
+            INSERT INTO seller_applications (user_id, description)
+            VALUES ($1, $2)
+            RETURNING id, user_id, description, status, created_at
+            `,
+            [userId, cleanDescription]
+        );
+
+        await client.query("COMMIT");
+
+        return applicationResult.rows[0];
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
+
+export {
+    getStandardDashboard,
+    createSellerApplication,
+};

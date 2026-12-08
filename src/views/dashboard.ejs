@@ -1,5 +1,67 @@
 <%- include("partials/header") %>
-<main>
-    
+<main class="dashboard-page">
+    <section class="dashboard-intro">
+        <h2>Hi <%= user.name %>!</h2>
+        <p>Welcome to your StudHub dashboard.</p>
+    </section>
+
+    <section class="dashboard-profile">
+        <h3>Account Information</h3>
+
+        <p><strong>Name:</strong> <%= user.name %></p>
+        <p><strong>Email:</strong> <%= user.email %></p>
+        <p><strong>Role:</strong> <%= user.role_name %></p>
+        <p><strong>Member since:</strong> <%= new Date(user.created_at).toLocaleDateString() %></p>
+    </section>
+
+    <section class="dashboard-summary">
+        <div class="dashboard-stat">
+            <h3>Orders</h3>
+            <p><%= user.order_count %></p>
+        </div>
+
+        <div class="dashboard-stat">
+            <h3>Gross Income</h3>
+            <p>$<%= Number(user.total_spent).toFixed(2) %></p>
+        </div>
+
+        <div class="dashboard-stat">
+            <h3>Seller Status</h3>
+            <p><%= user.seller_status %></p>
+        </div>
+    </section>
+
+    <section class="recent-orders">
+        <h3>Recent Orders</h3>
+
+        <% if (orders.length === 0) { %>
+            <p>You have not placed any orders yet</p>
+            <a href="/products">Browse Products</a>
+        <% } else { %>
+            <div class="orders-list">
+                <% orders.forEach(order => { %>
+                    <article class="dashboard-order">
+                        <h4>Order #<%= order.order_id %></h4>
+
+                        <p>Placed: <%= new Date(order.created_at).toLocaleDateString() %></p>
+
+                        <p>Status: <%= order.status %></p>
+
+                        <p>Total: $<%= Number(order.total).toFixed(2) %></p>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+
+    <section class="seller-application">
+        <p>Feel like selling your LEGO? Apply today to become a seller!</p>
+        <form action="/vendor/dashboard" method="POST">
+            <label for="userDescription">Tell us a little about yourself. Have you sold LEGO before? What types of LEGO are you looking to sell?</label>
+            <textarea id="userDescription" name="userDescription" rows="5" required></textarea>
+            <button type="submit">Submit Request</button>
+        </form>
+    </section>
+
 </main>
 <%- include("partials/footer") %>
