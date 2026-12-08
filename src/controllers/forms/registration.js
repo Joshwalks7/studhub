@@ -12,9 +12,9 @@ const processRegistration = async (req, res) => {
     const errors = validationResult(req);
 
     if (!errors.isEmpty()){
-        // errors.array().forEach(error => {
-        //     req.flash('error', error.msg);
-        // })
+        errors.array().forEach(error => {
+            req.flash('error', error.msg);
+        })
         return res.redirect('/register');
     }
     const { name, email, password } = req.body;
@@ -23,7 +23,7 @@ const processRegistration = async (req, res) => {
         const emailCheck = await emailExists(email);
         
         if(emailCheck) {
-            // req.flash('warning', 'Email already linked to an account');
+            req.flash('warning', 'Email already linked to an account');
             return res.redirect('/register');
         }
         // password gets hashed before making its way to the db
@@ -31,11 +31,11 @@ const processRegistration = async (req, res) => {
 
         await saveUser(name, email, hashedPassword);
 
-        // req.flash('success', 'Account successfully created');
+        req.flash('success', 'Account successfully created');
         return res.redirect('/login');
     } catch (error) {
         console.error('Error saving user:', error);
-        // req.flash('error', 'Unable to create account. Please try again later.');
+        req.flash('error', 'Unable to create account. Please try again later.');
         return res.redirect('/register');
     }
 }

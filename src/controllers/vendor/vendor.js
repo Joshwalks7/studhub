@@ -36,7 +36,8 @@ const createVendorListing = async (req, res, next) => {
         completionPercent > 100 ||
         quantityAvailable < 0
     ) {
-        return res.status(400).send("Invalid listing information");
+        req.flash("error", "Invalid listing data, please try again");
+        return res.redirect("/vendor/dashboard");
     }
 
     try {
@@ -49,10 +50,12 @@ const createVendorListing = async (req, res, next) => {
             quantityAvailable,
             imageUrl: req.body.imageUrl.trim()
         });
-
+        req.flash("success", "Successfully posted new listing");
         return res.redirect("/vendor/dashboard");
     } catch (error) {
-        return next(error);
+        console.error("Error creating listing:", error);
+        req.flash("error", "Error creating listing");
+        return res.redirect("/vendor/dashboard");
     }
 };
 
@@ -65,7 +68,8 @@ const updateVendorInventory = async (req, res, next) => {
         !Number.isInteger(quantityAvailable) ||
         quantityAvailable < 0
     ) {
-        return res.status(400).send("Invalid listing or inventory quantity");
+        req.flash("error", "Invalid listing or inventory quantity");
+        return res.redirect("/vendor/dashboard");
     }
 
     try {
@@ -76,12 +80,14 @@ const updateVendorInventory = async (req, res, next) => {
         );
 
         if (!listing) {
-            return res.status(404).send("Listing not found");
+            req.flash("error", "Listing not found");
+            return res.redirect("/vendor/dashboard");
         }
-
+        req.flash("success", "Inventory updated successfully");
         return res.redirect("/vendor/dashboard");
     } catch (error) {
-        return next(error);
+        req.flash("error", "Error updating inventory");
+        return res.redirect("/vendor/dashboard");
     }
 };
 
@@ -99,7 +105,8 @@ const updateVendorFulfillment = async (req, res, next) => {
         !Number.isInteger(orderItemId) ||
         !allowedStatuses.includes(req.body.fulfillmentStatus)
     ) {
-        return res.status(400).send("Invalid order item or fulfillment status");
+        req.flash("error", "Invalid order item or fulfillment status");
+        return res.redirect("/vendor/dashboard");
     }
 
     try {
@@ -110,12 +117,14 @@ const updateVendorFulfillment = async (req, res, next) => {
         );
 
         if (!orderItem) {
-            return res.status(404).send("Order item not found");
+            req.flash("error", "Order item not found");
+            return res.redirect("/vendor/dashboard");
         }
-
+        req.flash("success", "Fulfillment status updated");
         return res.redirect("/vendor/dashboard");
     } catch (error) {
-        return next(error);
+        req.flash("error", "Error updating fulfillment status");
+        return res.redirect("/vendor/dashboard");
     }
 };
 

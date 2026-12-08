@@ -6,7 +6,7 @@ import { homePage } from "./index.js";
 import { setTestBuyer } from "./dev.js";
 import { requireLogin, requireRole } from "../middleware/auth.js";
 import { loginValidation, registrationValidation } from "../middleware/validation/forms.js";
-import { showLoginForm, processLogin } from "./forms/login.js";
+import { showLoginForm, processLogin, processLogout } from "./forms/login.js";
 import {
     createVendorListing,
     updateVendorFulfillment,
@@ -17,6 +17,7 @@ import {
     showRegistrationForm,
     processRegistration
 } from "./forms/registration.js";
+import { standardDashboard } from "./standUser/standUser.js";
 
 const router = Router();
 
@@ -90,5 +91,9 @@ router.post(
 //login routes
 router.get('/login', showLoginForm);
 router.post('/login', loginValidation, processLogin);
+
+router.get('/logout', processLogout);
+
+router.get('/dashboard', requireLogin, standardDashboard);
 
 export default router;

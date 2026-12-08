@@ -4,7 +4,10 @@ const addItemToCart = async (session, listingId, quantity) => {
     const listing = await getListingById(listingId);
 
     if (!listing || listing.status !== "available") {
-        return null;
+        return {
+            success: false,
+            reason: "listing_unavailable"
+        };
     }
 
     const existingItem = session.cart?.find(
@@ -15,7 +18,11 @@ const addItemToCart = async (session, listingId, quantity) => {
     const requestedQuantity = currentQuantity + quantity;
 
     if (requestedQuantity > Number(listing.quantity_available)) {
-        return null;
+        return {
+            success: false,
+            reason: "insufficient_quantity",
+            available: Number(listing.quantity_available)
+        };
     }
 
     if (!session.cart) {
@@ -31,7 +38,10 @@ const addItemToCart = async (session, listingId, quantity) => {
         });
     }
 
-    return session.cart;
+    return {
+        success: true,
+        cart: session.cart
+    };
 };
 
 const getCartDetails = async (session) => {

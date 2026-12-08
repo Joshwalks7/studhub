@@ -6,6 +6,10 @@
     --color-brand: #d62828;
     --color-brand-dark: #a91f1f;
     --color-accent: #f4b942;
+    --color-success: #2f7d32;
+    --color-error: #b42318;
+    --color-warning: #8a5a00;
+    --color-info: #1d5f8a;
     --color-border: #ded8cc;
 
     --font-body: Arial, Helvetica, sans-serif;

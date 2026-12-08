@@ -9,6 +9,8 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { startSessionCleanup } from './src/utils/session-cleanup.js';
 import db from "./src/models/db.js";
+import flash
+ from "./src/middleware/flash.js";
 // server configuration
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -52,6 +54,8 @@ app.use(express.json());
 // route configuration
 app.use(assets);
 app.use(addLocalVariables);
+app.use(flash);
+
 app.use("/", routes);
 const startServer = async () => {
     try {

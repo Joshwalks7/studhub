@@ -1,5 +1,6 @@
 const requireLogin = (req, res, next) => {
     if (!req.user) {
+        req.flash("error", "Please log in to access that page.");
         return res.redirect("/login");
     }
 
@@ -9,11 +10,13 @@ const requireLogin = (req, res, next) => {
 const requireRole = (roleName) => {
     return (req, res, next) => {
         if (!req.user) {
-            return res.status(401).send("You must be signed in");
+            req.flash("error", "Please log in to access that page.");
+            return res.redirect("/login");
         }
 
         if (req.user.role_name !== roleName) {
-            return res.status(403).send("You do not have permission");
+            req.flash("error", "You do not have permission to access that page.");
+            return res.redirect("/");
         }
 
         return next();

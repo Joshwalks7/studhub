@@ -20,16 +20,18 @@ const checkout = async (req, res, next) => {
         const validatedCart = await validateCart(req.session.cart);
 
         if (!validatedCart.valid) {
-            return res.status(400).send(`Unable to checkout: ${validatedCart.reason}`);
+            req.flash("error", "Error processing checkout")
+            return res.redirect("/cart");
         }
 
         await createOrder(req.user.id, validatedCart.items);
 
         req.session.cart = [];
-
+        req.flash("success", "Your order was placed successfully!");
         return res.redirect("/orders");
     } catch (error) {
-        return next(error);
+        req.flash("error", error.message);
+        return res.redirect("/cart");
     }
 };
 

@@ -22,16 +22,26 @@ const addToCart = async (req, res, next) => {
     const quantity = Number.parseInt(req.body.quantity, 10);
 
     if (!Number.isInteger(listingId) || !Number.isInteger(quantity) || quantity < 1) {
-        return res.status(400).send("Invalid listing or quantity");
+        req.flash("error", "Quantity or listing is invalid");
+        return res.redirect("/cart");
     }
 
     try {
-        const cart = await addItemToCart(req.session, listingId, quantity);
+        const cartResult = await addItemToCart(req.session, listingId, quantity);
 
-        if (!cart) {
-            return res.status(404).send("Listing is not available");
+        if (!cartResult.success) {
+            if (cartResult.reason === "insufficient_quantity") {
+                req.flash(
+                    "error",
+                    `Only ${cartResult.available} of this listing are available.`
+                );
+            } else {
+                req.flash("error", "This listing is no longer available.");
+            }
+
+            return res.redirect("/cart");
         }
-
+        req.flash("success", "Item added to your cart");
         return res.redirect("/cart");
     } catch (error) {
         return next(error);
