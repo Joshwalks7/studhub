@@ -38,6 +38,77 @@
         <% } %>
     </section>
 
+    <section class="users">
+        <h2>User Management</h2>
+ 
+        <% if (users.length === 0) { %>
+            <p>No users found.</p>
+        <% } else { %>
+            <div class="users-list">
+                <% users.forEach(user => { %>
+                    <article class="user-card">
+                        <div class="user-summary">
+                            <h3><%= user.name %></h3>
+                            <p><strong>User ID:</strong> <%= user.id %></p>
+                            <p><strong>Orders:</strong> <%= user.order_count %></p>
+                            <p><strong>Listings:</strong> <%= user.listing_count %></p>
+                            <p><strong>Created:</strong> <%= new Date(user.created_at).toLocaleDateString() %></p>
+                        </div>
+
+                        <details class="user-edit">
+                            <summary>Edit user</summary>
+                            <form action="/admin/users/<%= user.id %>" method="POST">
+                                <label for="name-<%= user.id %>">Name</label>
+                                <input 
+                                    id="name-<%= user.id %>"
+                                    type="text"
+                                    name="name"
+                                    value="<%= user.name %>"
+                                    required
+                                >
+
+                                <label for="email-<%= user.id %>">Email</label>
+                                <input
+                                    id="email-<%= user.id %>"
+                                    type="email"
+                                    name="email"
+                                    value="<%= user.email %>"
+                                    required
+                                >
+
+                                <label for="role-<%= user.id %>">Role</label>
+                                <select id="role-<%= user.id %>" name="roleName" required>
+                                    <option value="standard" <%= user.role_name === "standard" ? "selected" : "" %>>Standard</option>
+                                    <option value="vendor" <%= user.role_name === "vendor" ? "selected" : "" %>>Vendor</option>
+                                    <option value="admin" <%= user.role_name === "admin" ? "selected" : "" %>>Admin</option>
+                                </select>
+
+                                <label for="seller-status-<%= user.id %>">Seller Status</label>
+                                <select id="seller-status-<%= user.id %>" name="sellerStatus" required>
+                                    <option value="not_applied" <%= user.seller_status === "not_applied" ? "selected" : "" %>>Not applied</option>
+                                    <option value="pending" <%= user.seller_status === "pending" ? "selected" : "" %>>Pending</option>
+                                    <option value="approved" <%= user.seller_status === "approved" ? "selected" : "" %>>Approved</option>
+                                    <option value="rejected" <%= user.seller_status === "rejected" ? "selected" : "" %>>Rejected</option>
+                                </select>
+
+                                <button type="submit">Save changes</button>
+                            </form>
+                        </details>
+                        <% if (user.is_active) { %>
+                            <form action="/admin/users/<%= user.id %>/deactivate" method="POST">
+                                <button type="submit">Deactivate User</button>
+                            </form>
+                        <% } else { %>
+                        <form action="/admin/users/<%= user.id %>/activate" method="POST">
+                            <button type="submit">Activate User</button>
+                        </form>
+                        <% } %>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+
     <section class="reviews">
         <h2>Review Moderation</h2>
 

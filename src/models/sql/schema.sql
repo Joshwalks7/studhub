@@ -17,11 +17,15 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT,
     role_id BIGINT REFERENCES roles(id),
     is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     seller_status VARCHAR(20) NOT NULL DEFAULT 'not_applied'
         CHECK (seller_status IN ('not_applied', 'pending', 'approved', 'rejected')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE IF NOT EXISTS seller_applications (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

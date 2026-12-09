@@ -14,4 +14,12 @@ const setupDatabase = async () => {
     console.log("Database schema is ready");
 };
 
-export { setupDatabase };
+const seedDatabase = async () => {
+    const seedPath = path.join(__dirname, "sql", "seed.sql");
+    const seed = await fs.readFile(seedPath, "utf8");
+
+    await db.query(seed);
+    console.log("Database seed data is ready");
+};
+
+export { setupDatabase, seedDatabase };

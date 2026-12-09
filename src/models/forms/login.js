@@ -9,8 +9,9 @@ const findUserByEmail = async (email) => {
             email,
             password_hash,
             role_id
-        FROM users
+        FROM users AS u
         WHERE email = $1
+            AND u.is_active = TRUE
     `;
     const result = await db.query(query, [email]);
     return result.rows[0] || null;

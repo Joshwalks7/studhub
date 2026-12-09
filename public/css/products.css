@@ -24,7 +24,7 @@ main {
 
 .products-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
 }
 
@@ -194,9 +194,19 @@ main {
     }
 }
 
+@media (max-width: 60rem) {
+    .products-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 42rem) {
     main {
         padding: var(--space-4) var(--space-2);
+    }
+
+    .products-list {
+        grid-template-columns: 1fr;
     }
 
     #listing-details {

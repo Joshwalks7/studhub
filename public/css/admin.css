@@ -184,6 +184,121 @@
     }
 }
 
+.users {
+    display: grid;
+    gap: var(--space-2);
+
+    & h2,
+    & > p {
+        margin: 0;
+    }
+
+    & > p {
+        color: var(--color-muted);
+    }
+}
+
+.users-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: var(--space-2);
+}
+
+.user-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-left: 0.3rem solid var(--color-accent);
+    border-radius: var(--radius-small);
+    background: var(--color-page);
+
+    & h3 {
+        margin: 0 0 0.35rem;
+        color: var(--color-brand);
+        font-size: 1.1rem;
+    }
+
+    & p {
+        margin: 0.2rem 0;
+        color: var(--color-muted);
+        font-size: 0.9rem;
+    }
+}
+
+.user-edit {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-2);
+
+    & summary {
+        color: var(--color-info);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    & form {
+        display: grid;
+        gap: 0.4rem;
+        margin-top: var(--space-2);
+    }
+
+    & label {
+        color: var(--color-muted);
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    & input,
+    & select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.55rem 0.65rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-small);
+        background: var(--color-surface);
+        color: var(--color-text);
+        font: inherit;
+    }
+
+    & button {
+        margin-top: 0.4rem;
+        padding: 0.6rem 0.75rem;
+        border: 0;
+        border-radius: var(--radius-small);
+        background: var(--color-info);
+        color: var(--color-surface);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            filter: brightness(0.9);
+        }
+    }
+}
+
+.user-card > form {
+    & button {
+        width: 100%;
+        padding: 0.55rem 0.75rem;
+        border: 1px solid var(--color-error);
+        border-radius: var(--radius-small);
+        background: transparent;
+        color: var(--color-error);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-error);
+            color: var(--color-surface);
+        }
+    }
+}
+
 @media (max-width: 42rem) {
     .dashboard-page {
         padding: var(--space-4) var(--space-2);

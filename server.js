@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import routes from "./src/controllers/routes.js";
 import { testConnection } from "./src/models/db.js";
-import { setupDatabase } from "./src/models/setup.js";
+import { setupDatabase, seedDatabase } from "./src/models/setup.js";
 import assets, { addLocalVariables } from "./src/middleware/global.js";
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
@@ -60,6 +60,11 @@ app.use("/", routes);
 const startServer = async () => {
     try {
         await setupDatabase();
+
+        if (process.env.SEED_DATABASE === "true") {
+            await seedDatabase();
+        }
+
         await testConnection();
         console.log("Database connection successful");
 

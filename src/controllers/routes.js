@@ -26,7 +26,10 @@ import {
     adminDashboard,
     processApplication,
     processReviewApproval,
-    processDeleteRequest
+    processDeleteRequest,
+    processEditUser,
+    processDeactivateUser,
+    processActivateUser
  } from "./admin/admin.js";
 
 const router = Router();
@@ -122,18 +125,36 @@ router.post(
     requireLogin,
     requireRole("admin"),
     processApplication
-)
+);
 router.post(
     "/admin/reviews/:reviewId/approve",
     requireLogin,
     requireRole("admin"),
     processReviewApproval
-)
+);
 router.post(
     "/admin/reviews/:reviewId/delete",
     requireLogin,
     requireRole("admin"),
     processDeleteRequest
+);
+router.post(
+    "/admin/users/:userId",
+    requireLogin,
+    requireRole("admin"),
+    processEditUser
+)
+router.post(
+    "/admin/users/:userId/deactivate",
+    requireLogin,
+    requireRole("admin"),
+    processDeactivateUser
+)
+router.post(
+    "/admin/users/:userId/activate",
+    requireLogin,
+    requireRole("admin"),
+    processActivateUser
 )
 
 // vendor details routes

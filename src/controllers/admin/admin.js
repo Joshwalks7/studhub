@@ -3,10 +3,11 @@ import {
     getAllUsers, 
     getAllReviews, 
     editUser, 
-    deleteUser, 
+    deactivateUser, 
     updateApplication, 
     approveReview, 
-    deleteReview 
+    deleteReview,
+    activateUser
  } from "../../models/admin/admin.js";
 
 const adminDashboard = async (req, res, next) => {
@@ -102,27 +103,104 @@ const processDeleteRequest = async (req, res, next) => {
         req.flash("error", "Unable to delete review");
         return res.redirect("/admin");
     }
-}
+};
 
 const processEditUser = async (req, res, next) => {
+    const userId = Number.parseInt(req.params.userId, 10);
+    const { name, email, roleName, sellerStatus } = req.body;
+
+    if (
+        !Number.isInteger(userId) ||
+        userId < 1 ||
+        !name?.trim() ||
+        !email?.trim() ||
+        !roleName ||
+        !sellerStatus
+    ) {
+        req.flash("error", "Please provide valid user information");
+        return res.redirect("/admin");
+    }
+
     try {
-        const updatedUser = req.body.updatedUser;
-        const result = await editUser(updatedUser);
+        const result = await editUser(
+            userId,
+            name,
+            email,
+            roleName,
+            sellerStatus
+        );
+
         if (!result) {
             req.flash("error", "Error updating user");
-            res.redirect("/admin");
+            return res.redirect("/admin");
         }
+
         req.flash("success", "User successfully updated");
         return res.redirect("/admin");
     } catch (error) {
-        console.error(error);
+        console.error("Error updating user:", error);
+        req.flash("error", "Unable to update user");
         return res.redirect("/admin");
     }
-}
+};
+
+const processDeactivateUser = async (req, res) => {
+    const userId = Number.parseInt(req.params.userId, 10);
+
+    if (!Number.isInteger(userId) || userId < 1) {
+        req.flash("error", "Invalid user ID");
+        return res.redirect("/admin");
+    }
+
+    try {
+        const deletedUser = await deactivateUser(userId);
+
+        if (!deletedUser) {
+            req.flash("info", "User was already inactive or could not be found");
+            return res.redirect("/admin");
+        }
+
+        req.flash("success", "User account deactivated");
+        return res.redirect("/admin");
+    } catch (error) {
+        console.error("Error deactivating user:", error);
+        req.flash("error", "Unable to deactivate user.");
+        return res.redirect("/admin");
+    }
+};
+
+const processActivateUser = async (req, res) => {
+    const userId = Number.parseInt(req.params.userId, 10);
+
+    if (!Number.isInteger(userId) || userId < 1) {
+        req.flash("error", "Invalid user ID");
+        return res.redirect("/admin");
+    }
+
+    try {
+        const activatedUser = await activateUser(userId);
+
+        if (!activatedUser) {
+            req.flash("info", "User was already active or could not be found");
+            return res.redirect("/admin");
+        }
+
+        req.flash("success", "User account activated");
+        return res.redirect("/admin");
+    } catch (error) {
+        console.error("Error activating user:", error);
+        req.flash("error", "Unable to activate user.");
+        return res.redirect("/admin");
+    }
+};
+
 
 export {
     adminDashboard,
     processApplication,
     processReviewApproval,
-    processDeleteRequest
+    processDeleteRequest,
+    processEditUser,
+    processDeactivateUser,
+    processActivateUser
 };

@@ -35,6 +35,7 @@ const getAllUsers = async () => {
             u.email,
             r.role_name,
             u.is_admin,
+            u.is_active,
             u.seller_status,
             u.created_at,
             COUNT(DISTINCT o.id)::INTEGER AS order_count,
@@ -52,6 +53,7 @@ const getAllUsers = async () => {
             u.email,
             r.role_name,
             u.is_admin,
+            u.is_active,
             u.seller_status,
             u.created_at
         ORDER BY u.created_at DESC
@@ -102,13 +104,61 @@ const getAllReviews = async () => {
     }));
 };
 
-const editUser = async (userId) => {
+const editUser = async (userId, name, email, roleName, sellerStatus) => {
+    const allowedRoles = ["standard", "vendor", "admin"];
+    const allowedSellerStatuses = [
+        "not_applied",
+        "pending",
+        "approved",
+        "rejected"
+    ];
 
-}
+    if (!allowedRoles.includes(roleName)) {
+        throw new Error("Invalid user role");
+    }
 
-const deleteUser = async (userId) => {
+    if (!allowedSellerStatuses.includes(sellerStatus)) {
+        throw new Error("Invalid seller status");
+    }
 
-}
+    const result = await db.query(
+        `
+        UPDATE users
+        SET
+            name = $1,
+            email = $2,
+            role_id = (
+                SELECT id
+                FROM roles
+                WHERE role_name = $3
+            ),
+            seller_status = $4,
+            updated_at = NOW()
+        WHERE id = $5::BIGINT
+        RETURNING id, name, email, role_id, seller_status, updated_at
+        `,
+        [name.trim(), email.trim().toLowerCase(), roleName, sellerStatus, userId]
+    );
+
+    return result.rows[0] ?? null;
+};
+
+const deactivateUser = async (userId) => {
+    const result = await db.query(
+        `
+        UPDATE users
+        SET
+            is_active = FALSE,
+            updated_at = NOW()
+        WHERE id = $1::BIGINT
+            AND is_active = TRUE
+        RETURNING id, name, email, is_active
+        `,
+        [userId]
+    );
+
+    return result.rows[0] ?? null;
+};
 
 const updateApplication = async (applicationId, status, adminId) => {
     const allowedStatuses = ["approved", "rejected"];
@@ -213,13 +263,31 @@ const deleteReview = async (reviewId) => {
     return result.rows[0] || null;
 };
 
+const activateUser = async (userId) => {
+    const result = await db.query(
+        `
+        UPDATE users
+        SET
+            is_active = TRUE,
+            updated_at = NOW()
+        WHERE id = $1::BIGINT
+            AND is_active = FALSE
+        RETURNING id, name, email, is_active
+        `,
+        [userId]
+    );
+
+    return result.rows[0] ?? null;
+}
+
 export { 
     getAllApplications, 
     getAllUsers, 
     getAllReviews, 
     editUser, 
-    deleteUser, 
+    deactivateUser, 
     updateApplication, 
     approveReview, 
-    deleteReview 
+    deleteReview,
+    activateUser
 };
