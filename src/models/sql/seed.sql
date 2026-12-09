@@ -185,8 +185,8 @@ CROSS JOIN (
             'Good',
             93.00,
             1,
-            'https://placehold.co/800x600/E8F5F5/252525/png?text=Pirate+Harbor',
-            'Demo placeholder generated for StudHub seed data.'
+            'https://live.staticflickr.com/65535/49877826727_afe54e4425_b.jpg',
+            '“Caribbean Port” by Sleepless Night, licensed under CC BY-NC-SA 2.0. https://creativecommons.org/licenses/by-nc-sa/2.0/'
         ),
         (
             'Seed Brick Merchant',
@@ -238,6 +238,16 @@ FROM users AS u
 WHERE l.seller_id = u.id
   AND u.email = 'seed.brickmerchant@studhub.test'
   AND l.listing_name = 'Modular City Corner';
+
+UPDATE listings AS l
+SET
+    image_url = 'https://live.staticflickr.com/65535/49877826727_afe54e4425_b.jpg',
+    image_attribution = '“Caribbean Port” by Sleepless Night, licensed under CC BY-NC-SA 2.0. https://creativecommons.org/licenses/by-nc-sa/2.0/',
+    updated_at = NOW()
+FROM users AS u
+WHERE l.seller_id = u.id
+  AND u.email = 'seed.brickmerchant@studhub.test'
+  AND l.listing_name = 'Pirate Harbor';
 
 DO $$
 DECLARE

@@ -14,7 +14,9 @@ const listingDetailPage = async (req, res) => {
     const listingDetails = await getListingById(listingId);
     
     if (!listingDetails) {
-        return res.status(404).send("Listing not found");
+        const error = new Error("Listing not found");
+        error.status = 404;
+        return next(error);
     }
     
     res.render('products/details', {

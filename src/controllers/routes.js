@@ -2,7 +2,7 @@ import { Router } from "express";
 import { cartPage, addToCart } from "./cart/cart.js";
 import { productsPage, listingDetailPage } from "./products/products.js";
 import { ordersPage, checkout } from "./orders/orders.js";
-import { homePage } from "./index.js";
+import { homePage, showErrorPage } from "./index.js";
 import { setTestBuyer } from "./dev.js";
 import { requireLogin, requireRole } from "../middleware/auth.js";
 import { loginValidation, registrationValidation } from "../middleware/validation/forms.js";
@@ -194,5 +194,8 @@ router.get('/logout', processLogout);
 
 router.get('/dashboard', requireLogin, standardDashboard);
 router.post('/dashboard', requireLogin, processSellerApplication)
+
+//simple test error page
+router.get("/test-error", showErrorPage);
 
 export default router;

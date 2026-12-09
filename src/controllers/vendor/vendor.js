@@ -140,7 +140,9 @@ const showVendorProfile = async (req, res, next) => {
     const vendorId = Number.parseInt(req.params.vendorId, 10);
 
     if (!Number.isInteger(vendorId) || vendorId < 1) {
-        return res.status(404).send("Vendor not found");
+        const error = new Error("Vendor not found");
+        error.status = 404;
+        return next(error);
     }
 
     try {
@@ -273,7 +275,8 @@ const processReviewDelete = async (req, res, next) => {
         !Number.isInteger(reviewId) ||
         reviewId < 1
     ) {
-        return res.status(400).send("Invalid review request");
+        req.flash("error", "Invalid review request");
+        return res.redirect(`/vendors/${vendorId}`);
     }
 
     try {
