@@ -48,7 +48,8 @@ const createVendorListing = async (req, res, next) => {
             condition: req.body.condition.trim(),
             completionPercent,
             quantityAvailable,
-            imageUrl: req.body.imageUrl.trim()
+            imageUrl: req.body.imageUrl.trim(),
+            imageAttribution: req.body.imageAttribution?.trim() || null
         });
         req.flash("success", "Successfully posted new listing");
         return res.redirect("/vendor/dashboard");

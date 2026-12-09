@@ -1,0 +1,51 @@
+<%- include("partials/header") %>
+<main class="dashboard-page">
+    <section class="dashboard-intro">
+        <h2>Let's get to work <%= currentUser.name %>!</h2>
+    </section>
+
+    <section class="applications">
+        <% if (applications.length === 0) { %>
+            <p>No applications to process</p>
+        <% } else { %>
+            <div class="applications-list">
+                <% applications.forEach(application => { %>
+                    <article class="application-card">
+                        <h3>Application ID: <%= application.application_id %></h3>
+                        <p><strong>Name:</strong> <%= application.name %></p>
+                        <p><strong>Email:</strong> <%= application.email %></p>
+                        <p><strong>Description:</strong> <%= application.description %></p>
+                        <p><strong>Status:</strong> <%= application.status %></p>
+                        <p>
+                            <strong>Submitted:</strong>
+                            <%= new Date(application.created_at).toLocaleDateString() %>
+                        </p>
+                        <% if (application.status === "pending") { %>
+                            <form action="/admin/applications/<% application.application_id %>/status" method="POST">
+                                <button type="submit" name="status" value="approved">
+                                    Approve
+                                </button>
+
+                                <button type="submit" name="status" value="rejected">
+                                    Reject
+                                </button>
+                            </form>
+                        <% } %>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+<!--        sa.id AS application_id,
+            sa.user_id,
+            u.name,
+            u.email,
+            sa.description,
+            sa.status,
+            sa.reviewed_by,
+            sa.reviewed_at,
+            sa.created_at,
+            sa.updated_at -->
+
+</main>
+<%- include("partials/footer") %>

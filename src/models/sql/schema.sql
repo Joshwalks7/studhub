@@ -133,11 +133,15 @@ CREATE TABLE IF NOT EXISTS listings (
     quantity_available INTEGER NOT NULL DEFAULT 1
         CHECK (quantity_available >= 0),
     image_url TEXT NOT NULL,
+    image_attribution TEXT,
     status VARCHAR(20) NOT NULL DEFAULT 'available'
         CHECK (status IN ('available', 'reserved', 'sold')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE listings
+ADD COLUMN IF NOT EXISTS image_attribution TEXT;
 
 CREATE TABLE IF NOT EXISTS orders (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

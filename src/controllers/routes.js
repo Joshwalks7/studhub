@@ -18,6 +18,10 @@ import {
     processRegistration
 } from "./forms/registration.js";
 import { standardDashboard, processSellerApplication } from "./standUser/standUser.js";
+import { 
+    adminDashboard,
+    updateApplication
+ } from "./admin/admin.js";
 
 const router = Router();
 
@@ -45,6 +49,14 @@ router.use("/dashboard", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/dashboard.css">');
     next();
 });
+router.use("/vendor/dashboard", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/vendor.css">');
+    next();
+})
+router.use("/admin", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/admin.css">');
+    next();
+})
 
 router.get("/", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/home.css">');
@@ -83,6 +95,19 @@ router.post(
     requireRole("vendor"),
     updateVendorFulfillment
 );
+
+router.get(
+    "/admin", 
+    requireLogin, 
+    requireRole("admin"), 
+    adminDashboard
+);
+router.get(
+    "/admin/applications/:applicationId/status",
+    requireLogin,
+    requireRole("admin"),
+    updateApplication
+)
 
 // registration routes
 router.get("/register", showRegistrationForm);

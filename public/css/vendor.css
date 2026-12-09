@@ -1,0 +1,209 @@
+@import url("./tokens.css");
+
+.dashboard-page {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4);
+    background: var(--color-surface);
+    font-family: var(--font-body);
+
+    & h2,
+    & h3,
+    & h4 {
+        font-family: var(--font-heading);
+    }
+}
+
+.dashboard-intro {
+    & h2 {
+        margin: 0;
+        color: var(--color-brand);
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    & p {
+        margin: var(--space-1) 0 0;
+        color: var(--color-muted);
+    }
+}
+
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.dashboard-stat {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-page);
+    box-shadow: var(--shadow-soft);
+    text-align: center;
+
+    & h3 {
+        margin: 0 0 var(--space-1);
+        color: var(--color-muted);
+        font-size: 1rem;
+    }
+
+    & p {
+        margin: 0;
+        color: var(--color-brand-dark);
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+}
+
+.vendor-orders,
+.vendor-listings,
+.create-listing {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+
+    & h3 {
+        margin: 0 0 var(--space-2);
+        color: var(--color-brand);
+    }
+}
+
+.orders-list,
+.listings-list {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.vendor-order,
+.vendor-listing {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-left: 0.3rem solid var(--color-accent);
+    border-radius: var(--radius-small);
+    background: var(--color-page);
+
+    & img {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: var(--radius-small);
+        object-fit: cover;
+    }
+
+    & h4 {
+        margin: 0 0 var(--space-1);
+        color: var(--color-text);
+    }
+
+    & p {
+        margin: 0.25rem 0;
+        color: var(--color-muted);
+    }
+
+    & form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--space-1);
+        margin-top: var(--space-2);
+    }
+}
+
+.create-listing {
+    & form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+        align-items: start;
+    }
+
+    & .vendor-field {
+        display: grid;
+        gap: 0.35rem;
+    }
+
+    & label {
+        color: var(--color-muted);
+        font-weight: 700;
+    }
+
+    & textarea,
+    & input,
+    & select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.65rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-small);
+        background: var(--color-surface);
+        color: var(--color-text);
+        font: inherit;
+    }
+
+    & textarea {
+        min-height: 7rem;
+        resize: vertical;
+    }
+
+    & .vendor-field-wide,
+    & button {
+        grid-column: 1 / -1;
+    }
+}
+
+.vendor-order select,
+.vendor-order button,
+.vendor-listing input,
+.vendor-listing button,
+.create-listing button {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    font: inherit;
+}
+
+.vendor-order button,
+.vendor-listing button,
+.create-listing button {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+    color: var(--color-surface);
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-brand-dark);
+    }
+}
+
+@media (max-width: 42rem) {
+    .dashboard-page {
+        padding: var(--space-4) var(--space-2);
+    }
+
+    .dashboard-summary,
+    .create-listing form {
+        grid-template-columns: 1fr;
+    }
+
+    .vendor-order,
+    .vendor-listing {
+        grid-template-columns: 1fr;
+    }
+
+    .vendor-order img,
+    .vendor-listing img {
+        width: min(12rem, 100%);
+    }
+
+    .create-listing {
+        & .vendor-field-wide,
+        & button {
+            grid-column: auto;
+        }
+    }
+}

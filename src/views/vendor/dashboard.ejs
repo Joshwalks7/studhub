@@ -1,8 +1,8 @@
-<%- include("partials/header") %>
+<%- include("../partials/header") %>
 <main class="dashboard-page">
     <section class="dashboard-intro">
         <h2>Hi <%= currentUser.name %>!</h2>
-        <p>Welcome to your StudHub dashboard.</p>
+        <p>Let's make some money</p>
     </section>
 
     <section class="dashboard-summary">
@@ -35,12 +35,12 @@
                         <div>
                             <h4><%= order.listing_name %></h4>
                             <p>Order #<%= order.order_id %></p>
-                            <p>Quantity: <%= Number(order.item_total).toFixed(2) %></p>
+                            <p>Quantity: <%= order.quantity %></p>
                             <p>Fulfillment: <%= order.fulfillment_status %></p>
 
                             <form action="/vendor/order-items/<%= order.order_item_id %>/fulfillment" method="POST">
                                 <label for="status-<%= order.order_item_id %>">Update Status</label>
-                                <select id="status-<%= order.order_items_id %>" name="fulfillmentStatus">
+                                <select id="status-<%= order.order_item_id %>" name="fulfillmentStatus">
                                     <option value="processing">Processing</option>
                                     <option value="shipped">Shipped</option>
                                     <option value="delivered">Delivered</option>
@@ -57,74 +57,97 @@
 
     <section class="vendor-listings">
         <h3>Active Listings</h3>
+        <% if (vendorData.activeListingCount === 0) { %>
+            <p>You have no current available listings.</p>
+        <% } else { %>
         
-        <div class="listings-list">
-            <% vendorData.activeListings.forEach(listing => { %>
-                <article class="vendor-listing">
-                    <img src="<%= listing.image_url %>" alt="<%= listing.listing_name %>">
+            <div class="listings-list">
+                <% vendorData.activeListings.forEach(listing => { %>
+                    <article class="vendor-listing">
+                        <img src="<%= listing.image_url %>" alt="<%= listing.listing_name %>">
 
-                    <div>
-                        <h4><% listing.listing_name %></h4>
-                        <p>Price: $<%= Number(listing.price).toFixed(2) %></p>
-                        <p>Available: <%= listing.quantity_available %></p>
+                        <div>
+                            <h4><%= listing.listing_name %></h4>
+                            <p>Price: $<%= Number(listing.price).toFixed(2) %></p>
+                            <p>Available: <%= listing.quantity_available %></p>
 
-                        <form action="/vendor/listings/<%= listing.id %>/inventory" method="POST">
-                            <label for="quantity-<%= listing.id %>">Update Quantity</label>
-                            <input 
-                                id="quantity-<%= listing.id %>"
-                                type="number"
-                                name="quantityAvailable"
-                                min="0"
-                                value="<%= listing.quantity_available %>"
-                                required
-                            >
+                            <form action="/vendor/listings/<%= listing.id %>/inventory" method="POST">
+                                <label for="quantity-<%= listing.id %>">Update Quantity</label>
+                                <input 
+                                    id="quantity-<%= listing.id %>"
+                                    type="number"
+                                    name="quantityAvailable"
+                                    min="0"
+                                    value="<%= listing.quantity_available %>"
+                                    required
+                                >
 
-                            <button type="submit">Update Inventory</button>
-                        </form>
-                    </div>
-                </article>
-            <% }) %>
-        </div>
+                                <button type="submit">Update Inventory</button>
+                            </form>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
     </section>
 
     <section class="create-listing">
         <p>Ready to add a new listing?</p>
         <form action="/vendor/listings" method="POST">
-            <label for="listingName">Listing Name</label>
-            <input id="listingName" name="listingName" required>
-
-            <label for="description">Description</label>
-            <textarea id="description" name="description" required></textarea>
-
-            <label for="prce">Price</label>
-            <input id="price" name="price" type="number" min="0" step="0.01" required>
-
-            <label for="completionPercent">Completion precentage</label>
-            <input
-                id="completionPercent"
-                name="completionPercent"
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                required
-            >
-
-            <label for="quantityAvailable">Quantity available</label>
-            <input
-                id="quantityAvailable"
-                name="quantityAvailable"
-                type="number"
-                min="0"
-                required
-            >
-
-            <label for="imageUrl">Image Url</label>
-            <input id="imageUrl" name="imageUrl" type="url" required>
-
+            <div class="vendor-field">
+                <label for="listingName">Listing Name</label>
+                <input id="listingName" name="listingName" required>
+            </div>
+            <div class="vendor-field vendor-field-wide">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" required></textarea>
+            </div>
+            <div class="vendor-field">
+                <label for="price">Price</label>
+                <input id="price" name="price" type="number" min="0" step="0.01" required>
+            </div>
+            <div class="vendor-field">
+                <label for="completionPercent">Completion precentage</label>
+                <input
+                    id="completionPercent"
+                    name="completionPercent"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    required
+                >
+            </div>
+            <div class="vendor-field">
+                <label for="condition">Condition</label>
+                <input
+                    id="condition"
+                    name="condition"
+                    type="text"
+                    required
+                >
+            </div>
+            <div class="vendor-field">
+                <label for="quantityAvailable">Quantity available</label>
+                <input
+                    id="quantityAvailable"
+                    name="quantityAvailable"
+                    type="number"
+                    min="0"
+                    required
+                >
+            </div>
+            <div class="vendor-field">
+                <label for="imageUrl">Image Url</label>
+                <input id="imageUrl" name="imageUrl" type="url" required>
+            </div>
+            <div class="vendor-field">
+                <label for="imageAttribution">Image Attribution</label>
+                <input id="imageAttribution" name="imageAttribution" type="text">
+            </div>
             <button type="submit">Create Listing</button>
         </form>
     </section>
 
 </main>
-<%- include("partials/footer") %>
+<%- include("../partials/footer") %>

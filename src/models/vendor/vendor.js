@@ -93,9 +93,10 @@ const createListing = async (sellerId, listing) => {
                 condition,
                 completion_percent,
                 quantity_available,
-                image_url
+                image_url,
+                image_attribution
             )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
         RETURNING *
         `,
         [
@@ -106,7 +107,8 @@ const createListing = async (sellerId, listing) => {
             listing.condition,
             listing.completionPercent,
             listing.quantityAvailable,
-            listing.imageUrl
+            listing.imageUrl,
+            listing.imageAttribution
         ]
     );
 

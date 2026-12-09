@@ -11,6 +11,7 @@ const getAllListings = async () => {
             condition,
             completion_percent,
             image_url,
+            image_attribution,
             status,
             created_at
         FROM listings
@@ -35,6 +36,7 @@ const getListingById = async (listingId) => {
             condition,
             completion_percent,
             image_url,
+            image_attribution,
             status,
             created_at
         FROM listings
