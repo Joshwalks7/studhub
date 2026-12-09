@@ -12,7 +12,10 @@ import {
     updateVendorFulfillment,
     updateVendorInventory,
     vendorDashboard,
-    showVendorProfile
+    showVendorProfile,
+    processSellerReview,
+    processReviewUpdate,
+    processReviewDelete
 } from "./vendor/vendor.js";
 import {
     showRegistrationForm,
@@ -21,7 +24,9 @@ import {
 import { standardDashboard, processSellerApplication } from "./standUser/standUser.js";
 import { 
     adminDashboard,
-    processApplication
+    processApplication,
+    processReviewApproval,
+    processDeleteRequest
  } from "./admin/admin.js";
 
 const router = Router();
@@ -54,8 +59,16 @@ router.use("/vendor/dashboard", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/vendor.css">');
     next();
 })
+router.use("/vendors", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/vendor-details.css">');
+    next();
+});
 router.use("/admin", (req, res, next) => {
     res.addStyle('<link rel="stylesheet" href="/css/admin.css">');
+    next();
+})
+router.use("/vendor/details", (req, res, next) => {
+    res.addStyle('<link rel="stylesheet" href="/css/vendor-details.css">');
     next();
 })
 
@@ -110,11 +123,38 @@ router.post(
     requireRole("admin"),
     processApplication
 )
+router.post(
+    "/admin/reviews/:reviewId/approve",
+    requireLogin,
+    requireRole("admin"),
+    processReviewApproval
+)
+router.post(
+    "/admin/reviews/:reviewId/delete",
+    requireLogin,
+    requireRole("admin"),
+    processDeleteRequest
+)
 
 // vendor details routes
 router.get(
     "/vendors/:vendorId",
     showVendorProfile
+);
+router.post(
+    "/vendors/:vendorId/reviews",
+    requireLogin,
+    processSellerReview
+);
+router.post(
+    "/vendors/:vendorId/reviews/:reviewId",
+    requireLogin,
+    processReviewUpdate
+)
+router.post(
+    "/vendors/:vendorId/reviews/:reviewId/delete",
+    requireLogin,
+    processReviewDelete
 )
 
 // registration routes

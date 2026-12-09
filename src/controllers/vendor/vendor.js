@@ -5,7 +5,11 @@ import {
     updateListingInventory,
     getVendorListings,
     getVisibleSellerReviews,
-    getVendorProfile
+    getVendorProfile,
+    getReviewableOrder,
+    createSellerReview,
+    updateSellerReview,
+    deleteReview
 } from "../../models/vendor/vendor.js";
 
 const vendorDashboard = async (req, res, next) => {
@@ -143,6 +147,9 @@ const showVendorProfile = async (req, res, next) => {
         const vendor = await getVendorProfile(vendorId);
         const reviews = await getVisibleSellerReviews(vendorId);
         const listings = await getVendorListings(vendorId);
+        const reviewableOrder = req.user
+            ? await getReviewableOrder(req.user.id, vendorId)
+            : null;
 
         if (!vendor) {
             return res.status(404).send("Vendor not found");
@@ -152,7 +159,9 @@ const showVendorProfile = async (req, res, next) => {
             title: `${vendor.name} - Vendor Profile`,
             vendor,
             reviews,
-            listings
+            listings,
+            canReview: Boolean(reviewableOrder),
+            reviewOrderId: reviewableOrder?.order_id || null
         });
     } catch (error) {
         return next(error);
@@ -160,10 +169,133 @@ const showVendorProfile = async (req, res, next) => {
 
 };
 
+const processSellerReview = async (req, res, next) => {
+    const vendorId = Number.parseInt(req.params.vendorId, 10);
+    const orderId = Number.parseInt(req.body.orderId, 10);
+    const rating = Number.parseInt(req.body.rating, 10);
+    const comment = req.body.comment?.trim();
+
+    if (
+        !Number.isInteger(vendorId) ||
+        vendorId < 1 ||
+        !Number.isInteger(orderId) ||
+        orderId < 1 ||
+        !Number.isInteger(rating) ||
+        rating < 1 ||
+        rating > 5 ||
+        !comment
+    ) {
+        req.flash("error", "Please provide a valid rating and review.");
+        return res.redirect(`/vendors/${vendorId}`);
+    }
+
+    try {
+        const review = await createSellerReview(
+            req.user.id,
+            vendorId,
+            orderId,
+            rating,
+            comment
+        );
+
+        if (!review) {
+            req.flash(
+                "error",
+                "You cannot review this vendor with that order."
+            );
+            return res.redirect(`/vendors/${vendorId}`);
+        }
+
+        req.flash(
+            "success",
+            "Your review was submitted for admin approval."
+        );
+        return res.redirect(`/vendors/${vendorId}`);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+const processReviewUpdate = async (req, res, next) => {
+    const vendorId = Number.parseInt(req.params.vendorId, 10);
+    const reviewId = Number.parseInt(req.params.reviewId, 10);
+    const rating = Number.parseInt(req.body.rating, 10);
+    const comment = req.body.comment?.trim();
+
+    if (
+        !Number.isInteger(vendorId) ||
+        vendorId < 1 ||
+        !Number.isInteger(reviewId) ||
+        reviewId < 1 ||
+        !Number.isInteger(rating) ||
+        rating < 1 ||
+        rating > 5 ||
+        !comment
+    ) {
+        req.flash("error", "Please provide a valid review.");
+        return res.redirect(`/vendors/${vendorId}`);
+    }
+
+    try {
+        const updatedReview = await updateSellerReview(
+            reviewId,
+            req.user.id,
+            rating,
+            comment
+        );
+
+        if (!updatedReview) {
+            req.flash(
+                "error",
+                "You cannot edit that review."
+            );
+            return res.redirect(`/vendors/${vendorId}`);
+        }
+
+        req.flash(
+            "success",
+            "Your review was updated and sent for approval."
+        );
+
+        return res.redirect(`/vendors/${vendorId}`);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+const processReviewDelete = async (req, res, next) => {
+    const vendorId = Number.parseInt(req.params.vendorId, 10);
+    const reviewId = Number.parseInt(req.params.reviewId, 10);
+
+    if (
+        !Number.isInteger(vendorId) ||
+        vendorId < 1 ||
+        !Number.isInteger(reviewId) ||
+        reviewId < 1
+    ) {
+        return res.status(400).send("Invalid review request");
+    }
+
+    try {
+        const deletedReview = await deleteReview(vendorId, reviewId, req.user.id);
+        if (!deletedReview) {
+            req.flash("error", "You cannot delete this review");
+            return res.redirect(`/vendors/${vendorId}`);
+        }
+        req.flash("success", "Successfully deleted review");
+        return res.redirect(`/vendors/${vendorId}`);
+    } catch (error) {
+        return next(error);
+    }
+}
+
 export {
     vendorDashboard,
     createVendorListing,
     updateVendorInventory,
     updateVendorFulfillment,
-    showVendorProfile
+    showVendorProfile,
+    processSellerReview,
+    processReviewUpdate,
+    processReviewDelete
 };

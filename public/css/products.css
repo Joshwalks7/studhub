@@ -179,6 +179,19 @@ main {
             background: var(--color-brand-dark);
         }
     }
+
+    & a {
+        width: fit-content;
+        color: var(--color-brand-dark);
+        font-weight: 700;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--color-brand);
+            text-decoration: underline;
+        }
+    }
 }
 
 @media (max-width: 42rem) {

@@ -193,6 +193,7 @@ const getVisibleSellerReviews = async (vendorId) => {
         `
         SELECT
             sr.id,
+            sr.reviewer_id,
             sr.rating,
             sr.comment,
             sr.created_at,
@@ -238,6 +239,130 @@ const getVendorListings = async (vendorId) => {
     return result.rows;
 };
 
+const getReviewableOrder = async (userId, vendorId) => {
+    const result = await db.query(
+        `
+        SELECT
+            o.id AS order_id
+        FROM orders AS o
+        JOIN order_items AS oi
+            ON oi.order_id = o.id
+        WHERE o.buyer_id = $1::BIGINT
+            AND oi.seller_id = $2::BIGINT
+            AND o.status <> 'cancelled'
+            AND oi.fulfillment_status <> 'cancelled'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM seller_reviews AS sr
+                WHERE sr.reviewer_id = $1::BIGINT
+                    AND sr.vendor_id = $2::BIGINT
+            )
+        ORDER BY o.created_at DESC
+        LIMIT 1
+        `,
+        [userId, vendorId]
+    );
+
+    return result.rows[0] || null;
+};
+
+const createSellerReview = async (
+    reviewerId,
+    vendorId,
+    orderId,
+    rating,
+    comment
+) => {
+    const cleanComment = comment?.trim();
+
+    if (!cleanComment) {
+        throw new Error("Review comment is required");
+    }
+
+    const result = await db.query(
+        `
+        INSERT INTO seller_reviews
+            (reviewer_id, vendor_id, order_id, rating, comment)
+        SELECT $1::BIGINT, $2::BIGINT, $3::BIGINT, $4::SMALLINT, $5
+        WHERE $1::BIGINT <> $2::BIGINT
+            AND EXISTS (
+                SELECT 1
+                FROM orders AS o
+                JOIN order_items AS oi
+                    ON oi.order_id = o.id
+                    WHERE o.id = $3::BIGINT
+                    AND o.buyer_id = $1::BIGINT
+                    AND oi.seller_id = $2::BIGINT
+                    AND o.status <> 'cancelled'
+                    AND oi.fulfillment_status <> 'cancelled'
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM seller_reviews AS sr
+                WHERE sr.reviewer_id = $1::BIGINT
+                    AND sr.vendor_id = $2::BIGINT
+            )
+        RETURNING id, reviewer_id, vendor_id, order_id, rating, comment, status, created_at
+        `,
+        [reviewerId, vendorId, orderId, rating, cleanComment]
+    );
+
+    return result.rows[0] || null;
+};
+
+const updateSellerReview = async (reviewId, userId, rating, comment) => {
+    const cleanComment = comment?.trim();
+
+    if (
+        !Number.isInteger(rating) ||
+        rating < 1 ||
+        rating > 5 ||
+        !cleanComment
+    ) {
+        throw new Error("Invalid review data");
+    }
+
+    const result = await db.query(
+        `
+        UPDATE seller_reviews
+        SET
+            rating = $1::SMALLINT,
+            comment = $2,
+            status = 'pending',
+            updated_at = NOW()
+        WHERE id = $3::BIGINT
+            AND reviewer_id = $4::BIGINT
+        RETURNING
+            id,
+            reviewer_id,
+            vendor_id,
+            order_id,
+            rating,
+            comment,
+            status,
+            updated_at
+        `,
+        [rating, cleanComment, reviewId, userId]
+    );
+
+    return result.rows[0] || null;
+};
+
+const deleteReview = async (vendorId, reviewId, reviewerId) => {
+    const result = await db.query(
+        `
+        DELETE FROM seller_reviews
+        WHERE id = $1::BIGINT
+            AND vendor_id = $2::BIGINT
+            AND reviewer_id = $3::BIGINT
+        RETURNING id, reviewer_id, vendor_id
+        `,
+        [reviewId, vendorId, reviewerId]
+    );
+
+    return result.rows[0] || null;
+};
+
 
 export {
     getVendorDashboard,
@@ -246,5 +371,9 @@ export {
     updateFulfillmentStatus,
     getVendorListings,
     getVisibleSellerReviews,
-    getVendorProfile
+    getVendorProfile,
+    getReviewableOrder,
+    createSellerReview,
+    updateSellerReview,
+    deleteReview
 };

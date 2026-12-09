@@ -183,9 +183,25 @@ CREATE TABLE IF NOT EXISTS seller_reviews (
     reviewed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CONSTRAINT one_review_per_reviewer_vendor_order
-        UNIQUE (reviewer_id, vendor_id, order_id)
+    CONSTRAINT one_review_per_reviewer_vendor
+        UNIQUE (reviewer_id, vendor_id)
 );
+
+ALTER TABLE seller_reviews
+DROP CONSTRAINT IF EXISTS one_review_per_reviewer_vendor_order;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'one_review_per_reviewer_vendor'
+    ) THEN
+        ALTER TABLE seller_reviews
+        ADD CONSTRAINT one_review_per_reviewer_vendor
+            UNIQUE (reviewer_id, vendor_id);
+    END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS listings_seller_id_idx
     ON listings (seller_id);

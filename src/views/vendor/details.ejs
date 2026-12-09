@@ -1,12 +1,10 @@
 <%- include("../partials/header") %>
-<main class="dashboard-page">
+<main class="vendor-details-page">
     <section class="profile-intro">
         <h2><%= title %></h2>
     </section>
 
     <section class="vendor-profile-summary">
-        <h2><%= vendor.name %></h2>
-
         <p>Member Since: <%= new Date(vendor.created_at).toLocaleDateString() %></p>
         <div class="vendor-rating">
             <p>Average rating: <%= Number(vendor.average_rating).toFixed(1) %></p>
@@ -16,7 +14,26 @@
     
     <section class="vendor-reviews">
         <h2>Seller Reviews</h2>
+        <% if (isLoggedIn && canReview) { %>
+            <h2>Write a Review</h2>
 
+            <form action="/vendors/<%= vendor.id %>/reviews" method="POST">
+                <input type="hidden" name="orderId" value="<%= reviewOrderId %>">
+                <label for="rating">Rating</label>
+                <select id="rating" name="rating" required>
+                    <option value="5">5</option>
+                    <option value="4">4</option>
+                    <option value="3">3</option>
+                    <option value="2">2</option>
+                    <option value="1">1</option>
+                </select>
+
+                <label for="comment">Review</label>
+                <textarea id="comment" name="comment" required></textarea>
+
+                <button type="submit">Submit Review</button>
+            </form>
+        <% } %>
         <% if (reviews.length === 0) { %>
             <p>This seller has no reviews yet</p>
         <% } else { %>
@@ -27,6 +44,67 @@
                         <p>Rating: <%= Number(review.rating).toFixed(1) %> / 5</p>
                         <p><%= review.comment %></p>
                         <p>Posted: <%= new Date(review.created_at).toLocaleDateString() %></p>
+
+                        <% if (isLoggedIn && currentUser.id === review.reviewer_id) { %>
+                            <details>
+                                <summary>Edit review</summary>
+
+                                <form action="/vendors/<%= vendor.id %>/reviews/<%= review.id %>" method="POST">
+                                    <label for="rating-<%= review.id %>">Rating</label>
+                                    <select id="rating-<%= review.id %>" name="rating">
+                                        <option value="5" <%= review.rating === 5 ? "selected" : "" %>>5</option>
+                                        <option value="4" <%= review.rating === 4 ? "selected" : "" %>>4</option>
+                                        <option value="3" <%= review.rating === 3 ? "selected" : "" %>>3</option>
+                                        <option value="2" <%= review.rating === 2 ? "selected" : "" %>>2</option>
+                                        <option value="1" <%= review.rating === 1 ? "selected" : "" %>>1</option>
+                                    </select>
+
+                                    <textarea name="comment" required><%= review.comment %></textarea>
+
+                                    <button type="submit">Save Changes</button>
+                                </form>
+                            </details>
+
+                            <form action="/vendors/<%= vendor.id %>/reviews/<%= review.id %>/delete" method="POST">
+                                <button type="submit">Delete Review</button>
+                            </form>
+                        <% } %>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+
+    <section class="vendor-listings">
+        <h2>Available Listings</h2>
+
+        <% if (listings.length === 0) { %>
+            <p>This seller has no available listings right now :\</p>
+        <% } else { %>
+            <div class="listings-list">
+                <% listings.forEach(listing => { %>
+                    <article class="listing-card">
+                        <figure class="listing-image">
+                            <img src="<%= listing.image_url %>" alt="<%= listing.listing_name %> image">
+                            <% if (listing.image_attribution) { %>
+                                <figcaption>
+                                    <%= listing.image_attribution %>
+                                </figcaption>
+                            <% } %>
+                        </figure>
+
+                        <div class="listing-details">
+                            <h3><%= listing.listing_name %></h3>
+                            <p><%= listing.description %></p>
+                            <p>Price: $<%= Number(listing.price).toFixed(2) %></p>
+                            <p>Condition: <%= listing.condition %></p>
+                            <p>Available: <%= listing.quantity_available %></p>
+
+                            <a href="/products/<%= listing.id %>">
+                                View Listing
+                            </a>
+                        </div>
+
                     </article>
                 <% }) %>
             </div>

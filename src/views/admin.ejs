@@ -5,6 +5,7 @@
     </section>
 
     <section class="applications">
+        <h2>Seller Applications</h2>
         <% if (applications.length === 0) { %>
             <p>No applications to process</p>
         <% } else { %>
@@ -36,16 +37,55 @@
             </div>
         <% } %>
     </section>
-<!--        sa.id AS application_id,
-            sa.user_id,
-            u.name,
-            u.email,
-            sa.description,
-            sa.status,
-            sa.reviewed_by,
-            sa.reviewed_at,
-            sa.created_at,
-            sa.updated_at -->
+
+    <section class="reviews">
+        <h2>Review Moderation</h2>
+
+        <% if (reviews.length === 0) { %>
+            <p>No reviews to process</p>
+        <% } else { %>
+            <div class="reviews-list">
+                <% reviews.forEach(review => { %>
+                    <article class="review-card">
+                        <h3>Review ID: <%= review.review_id %></h3>
+                        <p><strong>Reviewer:</strong> <%= review.reviewer_name %></p>
+                        <p><strong>Vendor:</strong> <%= review.vendor_name %></p>
+                        <p><strong>Order #:</strong> <%= review.order_id %></p>
+                        <p><strong>Rating:</strong> <%= review.rating %></p>
+                        <p><strong>Comment:</strong> <%= review.comment %></p>
+                        <p><strong>Status:</strong> <%= review.status %></p>
+                        <p>
+                            <strong>Submitted:</strong>
+                            <%= new Date(review.created_at).toLocaleDateString() %>
+                        </p>
+                        <% if (review.reviewed_at) { %>
+                            <p>
+                                <strong>Reviewed:</strong>
+                                <%= new Date(review.reviewed_at).toLocaleDateString() %>
+                            </p>
+                        <% } %>
+
+                        <% if (review.status === "pending") { %>
+                            <div class="review-actions">
+                                <form action="/admin/reviews/<%= review.review_id %>/approve" method="POST">
+                                    <button type="submit">Approve</button>
+                                </form>
+                                <form action="/admin/reviews/<%= review.review_id %>/delete" method="POST">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </div>
+                        <% } else { %>
+                            <div class="review-actions">
+                                <form action="/admin/reviews/<%= review.review_id %>/delete" method="POST">
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </div>
+                        <% } %>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
 
 </main>
 <%- include("partials/footer") %>
