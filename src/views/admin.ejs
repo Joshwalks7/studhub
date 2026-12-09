@@ -21,7 +21,7 @@
                             <%= new Date(application.created_at).toLocaleDateString() %>
                         </p>
                         <% if (application.status === "pending") { %>
-                            <form action="/admin/applications/<% application.application_id %>/status" method="POST">
+                            <form action="/admin/applications/<%= application.application_id %>/status" method="POST">
                                 <button type="submit" name="status" value="approved">
                                     Approve
                                 </button>

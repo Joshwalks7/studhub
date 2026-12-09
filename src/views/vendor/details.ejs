@@ -1,0 +1,36 @@
+<%- include("../partials/header") %>
+<main class="dashboard-page">
+    <section class="profile-intro">
+        <h2><%= title %></h2>
+    </section>
+
+    <section class="vendor-profile-summary">
+        <h2><%= vendor.name %></h2>
+
+        <p>Member Since: <%= new Date(vendor.created_at).toLocaleDateString() %></p>
+        <div class="vendor-rating">
+            <p>Average rating: <%= Number(vendor.average_rating).toFixed(1) %></p>
+            <p>Reviews: <%= vendor.review_count %></p>
+        </div>
+    </section>
+    
+    <section class="vendor-reviews">
+        <h2>Seller Reviews</h2>
+
+        <% if (reviews.length === 0) { %>
+            <p>This seller has no reviews yet</p>
+        <% } else { %>
+            <div class="reviews-list">
+                <% reviews.forEach(review => { %>
+                    <article class="review-card">
+                        <h3><%= review.reviewer_name %></h3>
+                        <p>Rating: <%= Number(review.rating).toFixed(1) %> / 5</p>
+                        <p><%= review.comment %></p>
+                        <p>Posted: <%= new Date(review.created_at).toLocaleDateString() %></p>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </section>
+</main>
+<%- include("../partials/footer") %>

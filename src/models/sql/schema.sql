@@ -170,6 +170,23 @@ CREATE TABLE IF NOT EXISTS order_items (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS seller_reviews (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    reviewer_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    vendor_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'visible', 'hidden')),
+    reviewed_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    reviewed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT one_review_per_reviewer_vendor_order
+        UNIQUE (reviewer_id, vendor_id, order_id)
+);
+
 CREATE INDEX IF NOT EXISTS listings_seller_id_idx
     ON listings (seller_id);
 
@@ -184,3 +201,9 @@ CREATE INDEX IF NOT EXISTS order_items_order_id_idx
 
 CREATE INDEX IF NOT EXISTS order_items_seller_id_idx
     ON order_items (seller_id);
+
+CREATE INDEX IF NOT EXISTS seller_reviews_vendor_id_idx
+    ON seller_reviews (vendor_id);
+
+CREATE INDEX IF NOT EXISTS seller_reviews_status_idx
+    ON seller_reviews (status);

@@ -22,9 +22,33 @@ const adminDashboard = async (req, res, next) => {
     });
 }
 
-const updateApplication = async (req, res, next) => {
-    const applicationId = req.params.applicationId;
-}
+const processApplication = async (req, res, next) => {
+    const applicationId = Number.parseInt(req.params.applicationId, 10);
+    const { status } = req.body;
+    const allowedStatuses = ["approved", "rejected"];
+
+    if (!Number.isInteger(applicationId) || !allowedStatuses.includes(status)) {
+        req.flash("error", "Invalid seller application decision");
+        return res.redirect("/admin");
+    }
+
+    try {
+        const adminId = req.user.id;
+        const result = await updateApplication(applicationId, status, adminId);
+
+        if (!result) {
+            req.flash("info", "That application was already reviewed or could not be found.");
+            return res.redirect("/admin");
+        }
+
+        req.flash("success", `Seller application ${status} successfully.`);
+        return res.redirect("/admin");
+    } catch (error) {
+        console.error("Error updating seller application:", error);
+        req.flash("error", "Unable to update seller application.");
+        return res.redirect("/admin");
+    }
+};
 
 const processEditUser = async (req, res, next) => {
     try {
@@ -42,4 +66,4 @@ const processEditUser = async (req, res, next) => {
     }
 }
 
-export { adminDashboard, updateApplication };
+export { adminDashboard, processApplication };

@@ -42,9 +42,76 @@ const deleteUser = async (userId) => {
 
 }
 
-const updateApplication = async () => {
+const updateApplication = async (applicationId, status, adminId) => {
+    const allowedStatuses = ["approved", "rejected"];
 
-}
+    if (!allowedStatuses.includes(status)) {
+        throw new Error("Invalid seller application status");
+    }
+
+    const client = await db.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        const applicationResult = await client.query(
+            `
+            UPDATE seller_applications
+            SET
+                status = $1,
+                reviewed_by = $2,
+                reviewed_at = NOW(),
+                updated_at = NOW()
+            WHERE id = $3
+                AND status = 'pending'
+            RETURNING id, user_id, status, reviewed_by, reviewed_at
+            `,
+            [status, adminId, applicationId]
+        );
+
+        const application = applicationResult.rows[0];
+
+        if (!application) {
+            await client.query("ROLLBACK");
+            return null;
+        }
+
+        const roleName = status === "approved" ? "vendor" : "standard";
+
+        const userResult = await client.query(
+            `
+            UPDATE users
+            SET
+                seller_status = $1,
+                role_id = (
+                    SELECT id
+                    FROM roles
+                    WHERE role_name = $2
+                ),
+                updated_at = NOW()
+            WHERE id = $3
+            RETURNING id, seller_status, role_id
+            `,
+            [status, roleName, application.user_id]
+        );
+
+        if (userResult.rowCount === 0) {
+            throw new Error("Applicant account could not be updated");
+        }
+
+        await client.query("COMMIT");
+
+        return {
+            application,
+            user: userResult.rows[0]
+        };
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
 
 const updateComment = async () => {
 

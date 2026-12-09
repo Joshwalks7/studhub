@@ -2,7 +2,10 @@ import {
     createListing,
     getVendorDashboard,
     updateFulfillmentStatus,
-    updateListingInventory
+    updateListingInventory,
+    getVendorListings,
+    getVisibleSellerReviews,
+    getVendorProfile
 } from "../../models/vendor/vendor.js";
 
 const vendorDashboard = async (req, res, next) => {
@@ -129,9 +132,38 @@ const updateVendorFulfillment = async (req, res, next) => {
     }
 };
 
+const showVendorProfile = async (req, res, next) => {
+    const vendorId = Number.parseInt(req.params.vendorId, 10);
+
+    if (!Number.isInteger(vendorId) || vendorId < 1) {
+        return res.status(404).send("Vendor not found");
+    }
+
+    try {
+        const vendor = await getVendorProfile(vendorId);
+        const reviews = await getVisibleSellerReviews(vendorId);
+        const listings = await getVendorListings(vendorId);
+
+        if (!vendor) {
+            return res.status(404).send("Vendor not found");
+        }
+
+        return res.render("vendor/details", {
+            title: `${vendor.name} - Vendor Profile`,
+            vendor,
+            reviews,
+            listings
+        });
+    } catch (error) {
+        return next(error);
+    }
+
+};
+
 export {
     vendorDashboard,
     createVendorListing,
     updateVendorInventory,
-    updateVendorFulfillment
+    updateVendorFulfillment,
+    showVendorProfile
 };

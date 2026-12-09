@@ -72,7 +72,7 @@ const processLogout = (req, res) => {
         // If session destruction succeeded, clear the session cookie from the browser
         res.clearCookie('connect.sid');
 
-        res.redirect('/');
+        res.redirect('/login');
     });
 };
 

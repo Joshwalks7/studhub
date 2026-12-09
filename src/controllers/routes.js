@@ -11,7 +11,8 @@ import {
     createVendorListing,
     updateVendorFulfillment,
     updateVendorInventory,
-    vendorDashboard
+    vendorDashboard,
+    showVendorProfile
 } from "./vendor/vendor.js";
 import {
     showRegistrationForm,
@@ -20,7 +21,7 @@ import {
 import { standardDashboard, processSellerApplication } from "./standUser/standUser.js";
 import { 
     adminDashboard,
-    updateApplication
+    processApplication
  } from "./admin/admin.js";
 
 const router = Router();
@@ -96,17 +97,24 @@ router.post(
     updateVendorFulfillment
 );
 
+// admin routes
 router.get(
     "/admin", 
     requireLogin, 
     requireRole("admin"), 
     adminDashboard
 );
-router.get(
+router.post(
     "/admin/applications/:applicationId/status",
     requireLogin,
     requireRole("admin"),
-    updateApplication
+    processApplication
+)
+
+// vendor details routes
+router.get(
+    "/vendors/:vendorId",
+    showVendorProfile
 )
 
 // registration routes

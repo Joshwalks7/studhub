@@ -153,9 +153,98 @@ const updateFulfillmentStatus = async (sellerId, orderItemId, fulfillmentStatus)
     return result.rows[0] || null;
 };
 
+const getVendorProfile = async (vendorId) => {
+    const result = await db.query(
+        `
+        SELECT
+            u.id,
+            u.name,
+            u.created_at,
+            COUNT(sr.id)::INTEGER AS review_count,
+            COALESCE(AVG(sr.rating), 0) AS average_rating
+        FROM users AS u
+        JOIN roles AS r
+            ON r.id = u.role_id
+        LEFT JOIN seller_reviews AS sr
+            ON sr.vendor_id = u.id
+            AND sr.status = 'visible'
+        WHERE u.id = $1
+            AND r.role_name = 'vendor'
+            AND u.seller_status = 'approved'
+        GROUP BY u.id, u.name, u.created_at;
+        `,
+        [vendorId]
+    );
+
+    const vendor = result.rows[0];
+
+    if (!vendor) {
+        return null;
+    }
+
+    return {
+        ...vendor,
+        review_count: Number(vendor.review_count),
+        average_rating: Number(vendor.average_rating)
+    };
+}
+const getVisibleSellerReviews = async (vendorId) => {
+    const result = await db.query(
+        `
+        SELECT
+            sr.id,
+            sr.rating,
+            sr.comment,
+            sr.created_at,
+            u.name AS reviewer_name
+        FROM seller_reviews AS sr
+        JOIN users AS u
+            ON u.id = sr.reviewer_id
+        WHERE sr.vendor_id = $1
+            AND sr.status = 'visible'
+        ORDER BY sr.created_at DESC
+        `,
+        [vendorId]
+    );
+
+    return result.rows.map((review) => ({
+        ...review,
+        rating: Number(review.rating)
+    }));
+};
+const getVendorListings = async (vendorId) => {
+    const result = await db.query(
+        `
+        SELECT
+            id,
+            listing_name,
+            description,
+            price,
+            condition,
+            completion_percent,
+            quantity_available,
+            image_url,
+            image_attribution,
+            created_at
+        FROM listings
+        WHERE seller_id = $1
+            AND status = 'available'
+            AND quantity_available > 0
+        ORDER BY created_at DESC
+        `,
+        [vendorId]
+    );
+
+    return result.rows;
+};
+
+
 export {
     getVendorDashboard,
     createListing,
     updateListingInventory,
-    updateFulfillmentStatus
+    updateFulfillmentStatus,
+    getVendorListings,
+    getVisibleSellerReviews,
+    getVendorProfile
 };
