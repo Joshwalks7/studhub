@@ -154,7 +154,9 @@ const showVendorProfile = async (req, res, next) => {
             : null;
 
         if (!vendor) {
-            return res.status(404).send("Vendor not found");
+            const error = new Error("Vendor not found");
+            error.status = 404;
+            return next(error);
         }
 
         return res.render("vendor/details", {

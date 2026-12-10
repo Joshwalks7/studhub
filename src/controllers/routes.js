@@ -3,7 +3,6 @@ import { cartPage, addToCart } from "./cart/cart.js";
 import { productsPage, listingDetailPage } from "./products/products.js";
 import { ordersPage, checkout } from "./orders/orders.js";
 import { homePage, showErrorPage } from "./index.js";
-import { setTestBuyer } from "./dev.js";
 import { requireLogin, requireRole } from "../middleware/auth.js";
 import { loginValidation, registrationValidation } from "../middleware/validation/forms.js";
 import { showLoginForm, processLogin, processLogout } from "./forms/login.js";
@@ -85,7 +84,6 @@ router.get("/cart", cartPage);
 router.post("/cart", addToCart);
 router.get("/orders", requireLogin, ordersPage);
 router.post("/orders", requireLogin, checkout);
-router.get("/dev/login", setTestBuyer);
 
 // vendor routes
 router.get(

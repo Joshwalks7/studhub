@@ -91,6 +91,9 @@
                                     <option value="rejected" <%= user.seller_status === "rejected" ? "selected" : "" %>>Rejected</option>
                                 </select>
 
+                                <label for="adminMessage-<%= user.id %>">Message to User</label>
+                                <textarea id="adminMessage-<%= user.id %>" name="adminMessage"><%= user.admin_message || "" %></textarea>
+
                                 <button type="submit">Save changes</button>
                             </form>
                         </details>

@@ -3,6 +3,8 @@
 main {
     display: block;
     min-height: auto;
+    max-width: 78rem;
+    margin: 0 auto;
     padding: var(--space-5) var(--space-4);
     background: var(--color-surface);
     font-family: var(--font-body);
@@ -12,7 +14,8 @@ main {
         margin: 0;
         color: var(--color-brand);
         font-family: var(--font-heading);
-        font-size: clamp(2rem, 5vw, 3rem);
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        letter-spacing: -0.02em;
     }
 
     & > p {
@@ -25,7 +28,7 @@ main {
 .products-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-4) var(--space-3);
 }
 
 .listing-card {
@@ -33,14 +36,14 @@ main {
     flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-large);
+    border-radius: var(--radius-small);
     background: var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 0.25rem 0.8rem rgb(37 37 37 / 5%);
     transition: transform 160ms ease, box-shadow 160ms ease;
 
     &:hover {
-        transform: translateY(-0.25rem);
-        box-shadow: 0 1rem 2.5rem rgb(37 37 37 / 14%);
+        transform: translateY(-0.15rem);
+        box-shadow: 0 0.6rem 1.4rem rgb(37 37 37 / 10%);
     }
 
     & h3 {
@@ -48,7 +51,8 @@ main {
         padding: var(--space-2) var(--space-2) 0;
         color: var(--color-text);
         font-family: var(--font-heading);
-        font-size: 1.25rem;
+        font-size: 1.1rem;
+        line-height: 1.25;
     }
 
     & .listing-image {
@@ -93,7 +97,7 @@ main {
     }
 
     & a {
-        padding: var(--space-1) var(--space-2);
+        padding: 0.55rem 0.8rem;
         border-radius: var(--radius-small);
         background: var(--color-brand);
         color: var(--color-surface);

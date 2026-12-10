@@ -3,6 +3,12 @@
     <section class="dashboard-intro">
         <h2>Hi <%= user.name %>!</h2>
         <p>Welcome to your StudHub dashboard.</p>
+        <% if (user.admin_message) { %>
+            <section class="admin-message">
+                <h3>Message from StudHub Admin</h3>
+                <p><%= user.admin_message %></p>
+            </section>
+        <% } %>
     </section>
 
     <section class="dashboard-profile">
@@ -54,7 +60,7 @@
         <% } %>
     </section>
 
-    <section class="seller-application">
+    <section id="seller-application">
         <p>Feel like selling your LEGO? Apply today to become a seller!</p>
         <form action="/dashboard" method="POST">
             <label for="userDescription">Tell us a little about yourself. Have you sold LEGO before? What types of LEGO are you looking to sell?</label>

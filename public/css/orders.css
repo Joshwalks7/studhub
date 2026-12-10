@@ -3,6 +3,8 @@
 main {
     display: block;
     min-height: auto;
+    max-width: 78rem;
+    margin: 0 auto;
     padding: var(--space-5) var(--space-4);
     background: var(--color-surface);
     font-family: var(--font-body);
@@ -12,13 +14,21 @@ main {
         margin: 0;
         color: var(--color-brand);
         font-family: var(--font-heading);
-        font-size: clamp(2rem, 5vw, 3rem);
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        letter-spacing: -0.02em;
     }
 
     & > p {
         margin: var(--space-1) 0 var(--space-4);
         color: var(--color-muted);
         font-size: 1.05rem;
+    }
+
+    & > hr {
+        width: 100%;
+        margin: var(--space-5) 0;
+        border: 0;
+        border-top: 1px solid var(--color-border);
     }
 }
 
@@ -35,9 +45,9 @@ main {
     align-items: start;
     padding: var(--space-2);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-large);
+    border-radius: var(--radius-small);
     background: var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 0.25rem 0.8rem rgb(37 37 37 / 5%);
 
     & img {
         width: 7rem;
@@ -63,9 +73,65 @@ main {
         font-size: 0.95rem;
     }
 
+    & a {
+        width: fit-content;
+        margin: 0.1rem 0 var(--space-1);
+        padding-bottom: 0.15rem;
+        border-bottom: 1px solid var(--color-accent);
+        color: var(--color-brand-dark);
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            border-bottom-color: var(--color-brand);
+            color: var(--color-brand);
+        }
+    }
+
     & p:last-child {
         color: var(--color-brand-dark);
         font-weight: 700;
+    }
+
+    & details {
+        margin-top: var(--space-2);
+        border-top: 1px solid var(--color-border);
+        padding-top: var(--space-1);
+
+        & summary {
+            width: fit-content;
+            color: var(--color-brand-dark);
+            font-weight: 700;
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--color-brand);
+            }
+        }
+
+        & ul {
+            display: grid;
+            gap: 0.45rem;
+            margin: var(--space-2) 0 0;
+            padding: 0 0 0 var(--space-2);
+            list-style: none;
+        }
+
+        & li {
+            position: relative;
+            padding-left: var(--space-2);
+            border-left: 2px solid var(--color-accent);
+            color: var(--color-muted);
+            font-size: 0.9rem;
+
+            & strong {
+                color: var(--color-text);
+                text-transform: capitalize;
+            }
+        }
     }
 }
 

@@ -36,6 +36,7 @@ const getAllUsers = async () => {
             r.role_name,
             u.is_admin,
             u.is_active,
+            u.admin_message,
             u.seller_status,
             u.created_at,
             COUNT(DISTINCT o.id)::INTEGER AS order_count,
@@ -54,6 +55,7 @@ const getAllUsers = async () => {
             r.role_name,
             u.is_admin,
             u.is_active,
+            u.admin_message,
             u.seller_status,
             u.created_at
         ORDER BY u.created_at DESC
@@ -104,7 +106,7 @@ const getAllReviews = async () => {
     }));
 };
 
-const editUser = async (userId, name, email, roleName, sellerStatus) => {
+const editUser = async (userId, name, email, roleName, sellerStatus, adminMessage) => {
     const allowedRoles = ["standard", "vendor", "admin"];
     const allowedSellerStatuses = [
         "not_applied",
@@ -132,12 +134,13 @@ const editUser = async (userId, name, email, roleName, sellerStatus) => {
                 FROM roles
                 WHERE role_name = $3
             ),
-            seller_status = $4,
+            admin_message = $4,
+            seller_status = $5,
             updated_at = NOW()
-        WHERE id = $5::BIGINT
-        RETURNING id, name, email, role_id, seller_status, updated_at
+        WHERE id = $6::BIGINT
+        RETURNING id, name, email, role_id, admin_message, seller_status, updated_at
         `,
-        [name.trim(), email.trim().toLowerCase(), roleName, sellerStatus, userId]
+        [name.trim(), email.trim().toLowerCase(), roleName, adminMessage?.trim() || null, sellerStatus, userId]
     );
 
     return result.rows[0] ?? null;

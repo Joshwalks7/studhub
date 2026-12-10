@@ -4,22 +4,93 @@ main {
     display: grid;
     min-height: 24rem;
     place-items: center;
+    align-content: center;
+    max-width: 78rem;
+    margin: 0 auto;
     padding: var(--space-5) var(--space-4);
-    background:
-        linear-gradient(135deg, rgb(244 185 66 / 16%), transparent 45%),
-        var(--color-surface);
+    background: var(--color-surface);
     color: var(--color-text);
-    font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
-    line-height: 1.2;
+    font-family: var(--font-body);
     text-align: center;
 
     &::before {
         width: 3rem;
         height: 0.35rem;
         margin-bottom: var(--space-2);
-        border-radius: 999px;
+        border-radius: var(--radius-small);
         background: var(--color-brand);
         content: "";
+    }
+
+    & h2 {
+        max-width: 48rem;
+        margin: 0;
+        color: var(--color-text);
+        font-family: var(--font-heading);
+        font-size: clamp(2rem, 5vw, 3.4rem);
+        font-weight: 400;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+    }
+
+    & > p {
+        max-width: 38rem;
+        margin: var(--space-2) 0 var(--space-4);
+        color: var(--color-muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+}
+
+.home-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    width: min(100%, 54rem);
+    text-align: left;
+}
+
+.home-cta-card {
+    display: grid;
+    align-content: space-between;
+    min-height: 8.5rem;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-top: 2px solid var(--color-accent);
+    border-radius: var(--radius-small);
+    background: var(--color-page);
+
+    & p {
+        margin: 0 0 var(--space-3);
+        color: var(--color-text);
+        font-size: 1rem;
+        line-height: 1.45;
+    }
+
+    & a {
+        width: fit-content;
+        padding: 0.55rem 0.8rem;
+        border-radius: var(--radius-small);
+        background: var(--color-brand);
+        color: var(--color-surface);
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-brand-dark);
+        }
+    }
+}
+
+@media (max-width: 42rem) {
+    main {
+        min-height: 22rem;
+        padding: var(--space-4) var(--space-2);
+    }
+
+    .home-options {
+        grid-template-columns: 1fr;
     }
 }

@@ -9,6 +9,7 @@ const getStandardDashboard = async (userId) => {
                 u.name,
                 u.email,
                 r.role_name,
+                u.admin_message,
                 u.seller_status,
                 u.created_at,
                 COUNT(DISTINCT o.id)::INTEGER AS order_count,
@@ -32,6 +33,7 @@ const getStandardDashboard = async (userId) => {
                 u.name,
                 u.email,
                 r.role_name,
+                u.admin_message,
                 u.seller_status,
                 u.created_at
             `,

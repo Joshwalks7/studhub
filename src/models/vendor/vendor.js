@@ -137,20 +137,117 @@ const updateListingInventory = async (sellerId, listingId, quantityAvailable) =>
 };
 
 const updateFulfillmentStatus = async (sellerId, orderItemId, fulfillmentStatus) => {
-    const result = await db.query(
-        `
-        UPDATE order_items
-        SET
-            fulfillment_status = $1,
-            updated_at = NOW()
-        WHERE id = $2
-            AND seller_id = $3
-        RETURNING *
-        `,
-        [fulfillmentStatus, orderItemId, sellerId]
-    );
+    const client = await db.connect();
 
-    return result.rows[0] || null;
+    try {
+        await client.query("BEGIN");
+
+        const currentItemResult = await client.query(
+            `
+            SELECT
+                id,
+                order_id,
+                fulfillment_status
+            FROM order_items
+            WHERE id = $1
+                AND seller_id = $2
+            FOR UPDATE;
+            `,
+            [orderItemId, sellerId]
+        );
+
+        const currentItem = currentItemResult.rows[0];
+
+        if (!currentItem) {
+            await client.query("ROLLBACK");
+            return null;
+        }
+
+        const previousStatus = currentItem.fulfillment_status;
+
+        const itemResult = await client.query(
+            `
+            UPDATE order_items
+            SET
+                fulfillment_status = $1,
+                updated_at = NOW()
+            WHERE id = $2
+                AND seller_id = $3
+            RETURNING id, order_id, fulfillment_status;
+            `,
+            [fulfillmentStatus, orderItemId, sellerId]
+        );
+
+        const updatedItem = itemResult.rows[0];
+
+        await client.query(
+            `
+            INSERT INTO order_status_history (
+                order_id,
+                order_item_id,
+                changed_by,
+                previous_status,
+                new_status
+            )
+            VALUES ($1, $2, $3, $4, $5)
+            `,
+            [
+                updatedItem.order_id,
+                updatedItem.id,
+                sellerId,
+                previousStatus,
+                updatedItem.fulfillment_status
+            ]
+        );
+
+        const orderResult = await client.query(
+            `
+            WITH item_statuses AS (
+                SELECT
+                    BOOL_AND(fulfillment_status = 'cancelled') AS all_cancelled,
+                    BOOL_AND(
+                        fulfillment_status IN ('delivered', 'cancelled')
+                    ) AS all_complete,
+                    BOOL_OR(fulfillment_status = 'shipped') AS has_shipped,
+                    BOOL_OR(fulfillment_status = 'processing') AS has_processing
+                FROM order_items
+                WHERE order_id = $1
+            )
+            UPDATE orders AS o
+            SET
+                status = CASE
+                    WHEN item_statuses.all_cancelled THEN 'cancelled'
+                    WHEN item_statuses.all_complete THEN 'delivered'
+                    WHEN item_statuses.has_shipped THEN 'shipped'
+                    WHEN item_statuses.has_processing THEN 'processing'
+                    ELSE 'pending'
+                END,
+                updated_at = NOW()
+            FROM item_statuses
+            WHERE o.id = $1
+            RETURNING o.id, o.status;
+            `,
+            [updatedItem.order_id]
+        );
+
+        const updatedOrder = orderResult.rows[0];
+
+        if (!updatedOrder) {
+            throw new Error("Parent order could not be updated");
+        }
+
+        await client.query("COMMIT");
+
+        return {
+            ...updatedItem,
+            order_status: updatedOrder.status
+        };
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
 };
 
 const getVendorProfile = async (vendorId) => {

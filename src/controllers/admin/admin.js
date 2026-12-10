@@ -107,7 +107,7 @@ const processDeleteRequest = async (req, res, next) => {
 
 const processEditUser = async (req, res, next) => {
     const userId = Number.parseInt(req.params.userId, 10);
-    const { name, email, roleName, sellerStatus } = req.body;
+    const { name, email, roleName, sellerStatus, adminMessage } = req.body;
 
     if (
         !Number.isInteger(userId) ||
@@ -127,7 +127,8 @@ const processEditUser = async (req, res, next) => {
             name,
             email,
             roleName,
-            sellerStatus
+            sellerStatus,
+            adminMessage
         );
 
         if (!result) {

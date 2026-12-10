@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
     role_id BIGINT REFERENCES roles(id),
     is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    admin_message TEXT,
     seller_status VARCHAR(20) NOT NULL DEFAULT 'not_applied'
         CHECK (seller_status IN ('not_applied', 'pending', 'approved', 'rejected')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -26,6 +27,9 @@ CREATE TABLE IF NOT EXISTS users (
 
 ALTER TABLE users
 ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS admin_message TEXT;
 
 CREATE TABLE IF NOT EXISTS seller_applications (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -173,6 +177,25 @@ CREATE TABLE IF NOT EXISTS order_items (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    order_item_id BIGINT NOT NULL REFERENCES order_items(id) ON DELETE CASCADE,
+    changed_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    previous_status VARCHAR(20)
+        CHECK (previous_status IS NULL OR previous_status IN (
+            'pending', 'processing', 'shipped', 'delivered', 'cancelled'
+        )),
+    new_status VARCHAR(20) NOT NULL
+        CHECK (new_status IN (
+            'pending', 'processing', 'shipped', 'delivered', 'cancelled'
+        )),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS order_status_history_order_item_idx
+    ON order_status_history (order_item_id, created_at);
 
 CREATE TABLE IF NOT EXISTS seller_reviews (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

@@ -1,7 +1,6 @@
 -- StudHub demo seed data
--- Password for every seeded account: StudHub123!
--- The image URLs are safe demo placeholders. Replace them with verified,
--- attributed image URLs before using this data outside a class demonstration.
+-- Password for every seeded account: P@$$w0rd!
+-- Listing images are original local demo assets stored in public/images/seed.
 
 BEGIN;
 
@@ -25,7 +24,7 @@ VALUES
     (
         'Seed Buyer',
         'seed.buyer@studhub.test',
-        '$2b$10$Wr3VrrzjOqB5jmjkOcd4VeNR4Zm4oLurRCmrzO49MAOqM001cbfC2',
+        '$2b$10$77eLkelFwvup1BVPdVHsEeBi8alTdm9hTu3WrD1QFX7TjsK8Zgtt.',
         (SELECT id FROM roles WHERE role_name = 'standard'),
         FALSE,
         TRUE,
@@ -34,7 +33,7 @@ VALUES
     (
         'Seed Collector',
         'seed.collector@studhub.test',
-        '$2b$10$Wr3VrrzjOqB5jmjkOcd4VeNR4Zm4oLurRCmrzO49MAOqM001cbfC2',
+        '$2b$10$77eLkelFwvup1BVPdVHsEeBi8alTdm9hTu3WrD1QFX7TjsK8Zgtt.',
         (SELECT id FROM roles WHERE role_name = 'standard'),
         FALSE,
         TRUE,
@@ -43,7 +42,7 @@ VALUES
     (
         'Seed Vendor',
         'seed.vendor@studhub.test',
-        '$2b$10$Wr3VrrzjOqB5jmjkOcd4VeNR4Zm4oLurRCmrzO49MAOqM001cbfC2',
+        '$2b$10$77eLkelFwvup1BVPdVHsEeBi8alTdm9hTu3WrD1QFX7TjsK8Zgtt.',
         (SELECT id FROM roles WHERE role_name = 'vendor'),
         FALSE,
         TRUE,
@@ -52,7 +51,7 @@ VALUES
     (
         'Seed Brick Merchant',
         'seed.brickmerchant@studhub.test',
-        '$2b$10$Wr3VrrzjOqB5jmjkOcd4VeNR4Zm4oLurRCmrzO49MAOqM001cbfC2',
+        '$2b$10$77eLkelFwvup1BVPdVHsEeBi8alTdm9hTu3WrD1QFX7TjsK8Zgtt.',
         (SELECT id FROM roles WHERE role_name = 'vendor'),
         FALSE,
         TRUE,
@@ -61,7 +60,7 @@ VALUES
     (
         'Seed Administrator',
         'seed.admin@studhub.test',
-        '$2b$10$Wr3VrrzjOqB5jmjkOcd4VeNR4Zm4oLurRCmrzO49MAOqM001cbfC2',
+        '$2b$10$77eLkelFwvup1BVPdVHsEeBi8alTdm9hTu3WrD1QFX7TjsK8Zgtt.',
         (SELECT id FROM roles WHERE role_name = 'admin'),
         TRUE,
         TRUE,
@@ -108,8 +107,8 @@ CROSS JOIN (
             'Good',
             95.00,
             2,
-            'https://placehold.co/800x600/F5F1E8/252525/png?text=Ewok+Village',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/forest-village.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Vendor',
@@ -119,8 +118,8 @@ CROSS JOIN (
             'Fair',
             82.00,
             1,
-            'https://placehold.co/800x600/E8F1F5/252525/png?text=Space+Cruiser',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/space-cruiser.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Vendor',
@@ -130,8 +129,8 @@ CROSS JOIN (
             'Like new',
             100.00,
             1,
-            'https://placehold.co/800x600/F5E8E8/252525/png?text=Blacksmith+Shop',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/blacksmith-shop.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Vendor',
@@ -141,8 +140,8 @@ CROSS JOIN (
             'Good',
             90.00,
             3,
-            'https://placehold.co/800x600/E8F5EA/252525/png?text=Forest+Hideout',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/forest-hideout.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Vendor',
@@ -152,8 +151,8 @@ CROSS JOIN (
             'Good',
             68.00,
             2,
-            'https://placehold.co/800x600/F5F1E8/252525/png?text=Dragon+Castle',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/dragon-castle.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Brick Merchant',
@@ -163,8 +162,8 @@ CROSS JOIN (
             'Like new',
             100.00,
             1,
-            'https://live.staticflickr.com/2640/4200382875_e9c90b6080_b.jpg',
-            '“City Corner” by Loozrboy, licensed under CC BY-SA 2.0. https://creativecommons.org/licenses/by-sa/2.0/'
+            '/images/seed/city-corner.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Brick Merchant',
@@ -174,8 +173,8 @@ CROSS JOIN (
             'Good',
             88.00,
             2,
-            'https://placehold.co/800x600/E8EEF5/252525/png?text=Mountain+Outpost',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/mountain-outpost.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Brick Merchant',
@@ -185,8 +184,8 @@ CROSS JOIN (
             'Good',
             93.00,
             1,
-            'https://live.staticflickr.com/65535/49877826727_afe54e4425_b.jpg',
-            '“Caribbean Port” by Sleepless Night, licensed under CC BY-NC-SA 2.0. https://creativecommons.org/licenses/by-nc-sa/2.0/'
+            '/images/seed/pirate-harbor.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Brick Merchant',
@@ -196,8 +195,8 @@ CROSS JOIN (
             'Fair',
             76.00,
             4,
-            'https://placehold.co/800x600/F5F1E8/252525/png?text=Robot+Workshop',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/robot-workshop.png',
+            'Original StudHub demo image generated for this project.'
         ),
         (
             'Seed Brick Merchant',
@@ -207,8 +206,8 @@ CROSS JOIN (
             'Like new',
             100.00,
             1,
-            'https://placehold.co/800x600/F5F5F5/252525/png?text=Winter+Cottage',
-            'Demo placeholder generated for StudHub seed data.'
+            '/images/seed/winter-cottage.png',
+            'Original StudHub demo image generated for this project.'
         )
 ) AS seed_listing(
     seller_name,
@@ -231,8 +230,31 @@ WHERE u.name = seed_listing.seller_name
 
 UPDATE listings AS l
 SET
-    image_url = 'https://live.staticflickr.com/2640/4200382875_e9c90b6080_b.jpg',
-    image_attribution = '“City Corner” by Loozrboy, licensed under CC BY-SA 2.0. https://creativecommons.org/licenses/by-sa/2.0/',
+    image_url = seed_image.image_url,
+    image_attribution = 'Original StudHub demo image generated for this project.',
+    updated_at = NOW()
+FROM users AS u
+JOIN (
+    VALUES
+        ('seed.vendor@studhub.test', 'Ewok Village Display', '/images/seed/forest-village.png'),
+        ('seed.vendor@studhub.test', 'Classic Space Cruiser', '/images/seed/space-cruiser.png'),
+        ('seed.vendor@studhub.test', 'Medieval Blacksmith Shop', '/images/seed/blacksmith-shop.png'),
+        ('seed.vendor@studhub.test', 'Forest Hideout', '/images/seed/forest-hideout.png'),
+        ('seed.vendor@studhub.test', 'Dragon Castle Gate', '/images/seed/dragon-castle.png'),
+        ('seed.brickmerchant@studhub.test', 'Modular City Corner', '/images/seed/city-corner.png'),
+        ('seed.brickmerchant@studhub.test', 'Mountain Outpost', '/images/seed/mountain-outpost.png'),
+        ('seed.brickmerchant@studhub.test', 'Pirate Harbor', '/images/seed/pirate-harbor.png'),
+        ('seed.brickmerchant@studhub.test', 'Robot Workshop', '/images/seed/robot-workshop.png'),
+        ('seed.brickmerchant@studhub.test', 'Winter Village Cottage', '/images/seed/winter-cottage.png')
+) AS seed_image(seller_email, listing_name, image_url)
+    ON u.email = seed_image.seller_email
+WHERE l.seller_id = u.id
+  AND l.listing_name = seed_image.listing_name;
+
+UPDATE listings AS l
+SET
+    image_url = '/images/seed/city-corner.png',
+    image_attribution = 'Original StudHub demo image generated for this project.',
     updated_at = NOW()
 FROM users AS u
 WHERE l.seller_id = u.id
@@ -241,8 +263,8 @@ WHERE l.seller_id = u.id
 
 UPDATE listings AS l
 SET
-    image_url = 'https://live.staticflickr.com/65535/49877826727_afe54e4425_b.jpg',
-    image_attribution = '“Caribbean Port” by Sleepless Night, licensed under CC BY-NC-SA 2.0. https://creativecommons.org/licenses/by-nc-sa/2.0/',
+    image_url = '/images/seed/pirate-harbor.png',
+    image_attribution = 'Original StudHub demo image generated for this project.',
     updated_at = NOW()
 FROM users AS u
 WHERE l.seller_id = u.id

@@ -1,13 +1,17 @@
 import { validateCart } from "../../models/cart/cart.js";
-import { createOrder, getOrdersByBuyerId } from "../../models/orders/orders.js";
+import { createOrder, getOrdersByBuyerId, getPastOrdersByBuyerId, getUserOrderHistory } from "../../models/orders/orders.js";
 
 const ordersPage = async (req, res, next) => {
     try {
-        const orders = await getOrdersByBuyerId(req.user.id);
+        const activeOrders = await getOrdersByBuyerId(req.user.id);
+        const completedOrders = await getPastOrdersByBuyerId(req.user.id);
+        const orderHistory = await getUserOrderHistory(req.user.id);
 
         return res.render("orders", {
             title: "Orders",
-            orders
+            activeOrders,
+            completedOrders,
+            orderHistory
         });
     } catch (error) {
         return next(error);
